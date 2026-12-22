@@ -57,6 +57,18 @@ ref.number: "{word} {number}"
 ref.unnumbered: "{word} in Section {section}"
 ref.open: "{word} ({name})"
 
+num.range: "{low} to {high}"
+num.full: "{value} ({range})"
+num.per: "per {unit}"
+num.unit.cell: "{n, plural, one {cell} other {cells}}"
+num.unit.gene: "{n, plural, one {gene} other {genes}}"
+num.unit.nucleotide: "{n, plural, one {nucleotide} other {nucleotides}}"
+num.unit.generation: "{n, plural, one {generation} other {generations}}"
+num.unit.day: "{n, plural, one {day} other {days}}"
+num.grade.measured: measured
+num.grade.estimated: estimated
+num.grade.rule_of_thumb: rule of thumb
+
 cite.two: "{first} and {second}"
 cite.many: "{first} et al."
 cite.ordinal: "{number}{suffix, select, st {st} nd {nd} rd {rd} other {th}}"

@@ -52,6 +52,7 @@ from . import content, languages
 from .concepts import norm
 from .diag import Diags
 from .index import _BOLD, mask
+from .numbers import NUM
 from .refs import CITE
 
 META = ("source", "source_hash", "translator", "reviewed_by")
@@ -152,6 +153,7 @@ def _refs(ln: str) -> list[str]:
     for m in CITE.finditer(ln):
         out += [f"cite {m[1]}"] + [f"cite {k}" for k in re.findall(r"@([A-Za-z][A-Za-z0-9_+-]*)", m[2] or "")]
     out += [f"[[{m[1]}{m[2] or ''}]]" for m in _CONCEPT.finditer(ln)]
+    out += [m[0] for m in NUM.finditer(ln)]
     return out
 
 

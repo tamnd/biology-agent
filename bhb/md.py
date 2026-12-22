@@ -23,7 +23,7 @@ import re
 from collections import Counter
 from dataclasses import dataclass, field
 
-from . import blocks, index
+from . import blocks, index, molecules, numbers, organisms
 from .diag import Diags
 from .refs import CITE, Refs
 
@@ -367,7 +367,7 @@ KATEX_TEX = {"\u00b5": "\\mu", "\u2126": "\\Omega", "\u212b": "\\text{Å}", "Å"
              "\u2013": "-", "\u2014": "-", "’": "'", "\u00a0": "~", "∶": ":"}
 _TEXT_ARG = re.compile(r"\\(?:text(?:rm|it|bf|sf|tt|normal|up|md)?|mbox|hbox)(?![A-Za-z])\s*(?=\{)")
 _QTY_ARGS = re.compile(r"\\qty(?![A-Za-z])\s*(?=\{)")
-_UNIT_ARG = re.compile(r"\\(?:unit|const)(?![A-Za-z])(?:\[[^\]]*\])?\s*(?=\{)")
+_UNIT_ARG = re.compile(r"\\(?:unit|const|num)(?![A-Za-z])(?:\[[^\]]*\])?\s*(?=\{)")
 
 
 def _group_end(tex: str, k: int) -> int:
@@ -505,7 +505,7 @@ widehat widetilde wp wr xLeftarrow xLeftrightarrow xRightarrow xdef xhookleftarr
 xleftharpoondown xleftharpoonup xleftrightarrow xleftrightharpoons xmapsto xrightarrow xrightharpoondown
 xrightharpoonup xrightleftharpoons yen zeta
 """.split())
-BHB_WORDS = frozenset({"const", "qty", "unit"})
+BHB_WORDS = frozenset({"const", "num", "qty", "unit"})
 _CONTROL = re.compile(r"\\(?:([A-Za-z]+)|.)", re.S)
 
 
@@ -513,7 +513,7 @@ def unknown_words(md: str, known: set[str] | frozenset[str] = frozenset()) -> li
     """(line from 0, column from 1, word) of each control word in the math of a Markdown text that is not in
     MATH_WORDS, not a macro of bhb and not in `known` (the macros of the notation registry, with no backslash), as
     \\foo in $\\foo{x}$. Code, comments, the body of \\text{...}, the unit of \\qty{value}{unit} and the argument of
-    \\unit and \\const are left alone."""
+    \\unit, \\const and \\num are left alone."""
     text = _masked(md)
     found = []
     for m in _MATH.finditer(text):
@@ -560,6 +560,11 @@ class Converter:
         self.cited_all: set[str] = set()   # by the volume
         self.macros: set[str] = set()   # the macros of the notation registry, with no backslash (S013)
         self.concepts = concepts        # concepts.Registry, or None for no concept checks
+        self.organisms = None           # organisms.Registry, or None for no check of the names of species
+        self.molecules = None           # molecules.Registry, or None for no check of the genes and the molecules
+        self.numbers = None             # numbers.Registry: the sources of its numbers are works of the chapter
+        self.species: set[str] = set()  # the species that the chapter has named so far
+        self.named: set[str] = set()    # the genes and the molecules that the chapter has named so far
         self.quantities = None          # gives the Markdown of the table of a ::: quantities block (book.py)
         self.allowed = allowed if allowed is not None else {volume.code}   # the volume and its prerequisites
         self.codes = codes or set()     # the volume codes of the series
@@ -600,6 +605,7 @@ class Converter:
         self.sec = chap
         self.cited = []
         self.used = set()
+        self.species, self.named = set(), set()
         self._n = Counter()
 
     def number(self, counter: str) -> str:
@@ -646,6 +652,7 @@ class Converter:
         self.role = role
         self._link = None
         self._katex(f.body, 0)
+        numbers.cite(self, f.body)
         return self.text(f.body)
 
     def _katex(self, md: str, i: int):
@@ -657,8 +664,8 @@ class Converter:
         for line, col, word in unknown_words(md, self.macros):
             self.fault(i + line, "S013", f"\\{word} is not a command of the math of the site (KaTeX) and of the PDF "
                        "(LaTeX), and the build stops there",
-                       "use a command of KaTeX that LaTeX also knows, a macro of bhb (\\qty, \\unit, \\const) or a "
-                       "macro of the notation registry", col=col)
+                       "use a command of KaTeX that LaTeX also knows, a macro of bhb (\\qty, \\unit, \\const, \\num) "
+                       "or a macro of the notation registry", col=col)
         for line, col, chars in unkatex(md):
             fix = ", ".join(f"{c} as {KATEX_TEX[c]}" for c in chars if c in KATEX_TEX)
             self.fault(i + line, "S012", f"KaTeX does not take {', '.join(repr(c) for c in chars)} in math, and the "
@@ -688,6 +695,8 @@ class Converter:
         s = _XREF.sub(lambda m: self._xref(m, i), s)
         if "idx" in s:
             s = index.plain(s)
+        s = organisms.inline(self, s, i, plain)
+        s = molecules.inline(self, s, i, plain)
         while "\x00" in s:
             s = re.sub(r"\x00(\d+)\x00", lambda m: keep[int(m[1])], s)
         return s
