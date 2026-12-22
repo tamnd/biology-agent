@@ -20,11 +20,13 @@ import subprocess
 import sys
 import tempfile
 
+import numpy as np
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from bhb import figs  # noqa: E402
-from bhb.figlib import make  # noqa: E402
+from bhb.figlib import make, style  # noqa: E402
 
 OUT = os.path.join(ROOT, "docs", "figures")
 DPI = 150
@@ -38,8 +40,16 @@ def png(pdf: str, dest: str):
     stem = dest[:-4]
     subprocess.run(["pdftocairo", "-png", "-r", str(DPI), "-singlefile", pdf, stem], check=True)
     figs.trim(dest, pad=10)
-    im = Image.open(dest).convert("RGB").quantize(colors=64, method=Image.Quantize.MEDIANCUT, dither=0)
-    im.save(dest, optimize=True)
+    im = Image.open(dest).convert("RGB")
+    # the paper and the text keep their own colours, which a mean with the colours near them would change
+    few = im.quantize(colors=62, method=Image.Quantize.MAXCOVERAGE, kmeans=2, dither=0).getpalette()[:3 * 62]
+    palette = np.array([255, 255, 255, *bytes.fromhex(style.INK), *few], np.uint8).reshape(-1, 3)
+    pixels = np.asarray(im)
+    seen, place = np.unique(pixels.reshape(-1, 3), axis=0, return_inverse=True)
+    near = np.square(seen[:, None].astype(int) - palette[None].astype(int)).sum(axis=2).argmin(axis=1)
+    out = Image.fromarray(near[place].reshape(pixels.shape[:2]).astype(np.uint8), "L")
+    out.putpalette(palette.ravel().tolist())
+    out.save(dest, optimize=True)
 
 
 def sheet(pictures: list[tuple[str, str]], dest: str, cols: int = 2):
