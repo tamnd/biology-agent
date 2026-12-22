@@ -26,6 +26,9 @@ Each diagnostic has a code of the list of codes, a file, a line and a column. Th
    the checks of the science blocks of blocks.py (K001 to K005): the evidence of a law, the source of an experiment,
    the program of a simulation, the link of a misconception, and the date and the sources of a state; and
    the names of species, genes and molecules in the text (T003 to T005, M004, M005) and the measured numbers (Q003); and
+   the checks of the biology blocks of evidence.py (K010 to K017): the scope of a principle, the steps of a mechanism,
+   the control and the source of an evidence block, the species of a card, the source of a case, the file of a tree
+   and the cells of a comparison; and
    the units check of quantities.py (U001 for quantities.yaml, U002 to U004 for the formulas), and the checks of
    constants.py (U005 for \\qty, U006 for constants.yaml, U007 for \\const, U008 for a constant typed by hand),
    the check of the examples and estimates of examples.py (N001 to N005), and the safety check of the labs of
@@ -74,6 +77,7 @@ from . import (
     blocks,
     budget,
     constants,
+    evidence,
     examples,
     languages,
     lean,
@@ -624,6 +628,7 @@ def run_checks(book: Book, codes: list[str] | None = None, web_pages: bool = Tru
         _label_sizes(book, v.code, book.diags)
         lean.check_volume(book, v, conv, book.diags)
         blocks.check_volume(book, v, conv, book.diags)
+        evidence.check_volume(book, v, conv, book.diags)
         quantities.check_volume(book, v, book.diags, qs)
         constants.check_volume(book, v, book.diags, consts)
         numbers.check_volume(book, v, book.diags)
@@ -864,7 +869,7 @@ def _line_of_key(root: str, rel: str, key: str) -> int:
 def check_lang(book: Book, codes: list[str] | None = None, web_pages: bool = True) -> Diags:
     """The checks of a translation (`bhb check --lang vi`): the checks of translation.py on the translated files, the
     faults that the converter finds in them (as R002 for a reference to no label), the terms (I002), the science
-    blocks (K001 to K006), the safety of the labs (H001 to H003), and the strings
+    blocks (K001 to K006), the biology blocks (K010 to K017), the safety of the labs (H001 to H003), and the strings
     of the languages (I003). The diagnostics of the English files are the business of `bhb check`."""
     from . import translation
 
@@ -878,6 +883,7 @@ def check_lang(book: Book, codes: list[str] | None = None, web_pages: bool = Tru
         translation.terms(book, v, conv, book.diags)
         blocks.check_volume(book, v, conv, book.diags)     # K001 to K005 on the translated files
         numbers.check_volume(book, v, book.diags)          # Q003 on the translated files
+        evidence.check_volume(book, v, conv, book.diags)   # K010 to K017, with the words of the language
         safety.check_volume(book, v, conv, book.diags)     # H001 to H003, with the words of the language
         if v.translation.get("total", 0) > v.translation.get("missing", 0):
             figure_labels_stored(book, v, book.diags)

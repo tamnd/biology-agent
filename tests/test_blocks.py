@@ -173,7 +173,7 @@ def test_s004_a_safety_block_outside_a_lab(handbook):
     text = FALL_TEXT.replace("with the phone." + inner, "with the phone.\n") + outer
     root = handbook({**PHYS, FALL: text})
     d = [x for x in check(Book(root)) if x.code == "S004"]
-    assert [(x.line, x.msg) for x in d] == [(39, "a safety block belongs inside a lab")]
+    assert [(x.line, x.msg) for x in d] == [(39, "a safety block belongs inside a lab or a field block")]
 
 
 def test_s004_a_block_inside_a_lab(handbook):

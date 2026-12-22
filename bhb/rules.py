@@ -209,7 +209,19 @@ RULES = (
     Rule("K007", PLANNED, "A model lists its assumptions, and a section tests it"),
     Rule("K008", PLANNED, "The test of each simulation passes"),
     Rule("K009", PLANNED, "An experiment names its data source when the reader uses the data"),
-    Rule("H001", FAULT, "A home lab has a `::: safety` block, and a safety block has text"),
+    Rule("K010", "fault, warning", "A principle has a `scope=`, and its `evidence=` names an evidence block or a data "
+         "lab that exists (fault); a principle with no `evidence=` is a warning"),
+    Rule("K011", "fault, warning", "A mechanism has steps with the numbers 1, 2, 3 in order and a figure strip with "
+         "one panel for each step (fault); a strip whose program has no `PANELS =` line is a warning"),
+    Rule("K012", FAULT, "An evidence block has its six parts in order, with a control (or an observation with the "
+         "reason that no control was possible), and cites its source"),
+    Rule("K013", FAULT, "An organism card names a species of `organisms.yaml`, and its `fig=` names a figure"),
+    Rule("K014", FAULT, "A case cites a source, and in a health volume it says that it is not medical advice"),
+    Rule("K015", WARNING, "A field activity says how the reader leaves the place as it was"),
+    Rule("K016", FAULT, "A tree has a Newick file in `data/<code>/<name>/extract/`, a source, and support values or "
+         "the words that say that there are none"),
+    Rule("K017", FAULT, "A comparison has two or more things in its first row, and a text in each cell"),
+    Rule("H001", FAULT, "A home lab and a field activity have a `::: safety` block, and a safety block has text"),
     Rule("H002", FAULT, "In an elementary or a middle volume, an activity or a home lab with heat, a sharp tool, small "
          "parts, or water and electricity has `adult=true` (With an adult)"),
     Rule("H003", FAULT, "An activity or a home lab uses nothing from the never list of section 41.6 of "

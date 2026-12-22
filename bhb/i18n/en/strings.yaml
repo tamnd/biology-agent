@@ -46,6 +46,44 @@ kit.maker: Maker kit
 kit.optics: Optics kit
 kit.extras: Undergraduate extras
 sim.program: "Program: {path}"
+# the line under the title of a lab and of a field activity
+lab.hazard: "Hazard class {number}"
+lab.minutes: "{n, plural, one {# minute} other {# minutes}}"
+lab.days: "{n, plural, one {# day} other {# days}}"
+lab.replicates: "{n, plural, one {# replicate} other {# replicates}}"
+lab.control: "Control: {text}"
+season.spring: Spring
+season.summer: Summer
+season.autumn: Autumn
+season.winter: Winter
+people.self: Measured on yourself
+people.others: With other people
+# the biology blocks (bhb/evidence.py). The six parts of an evidence block, and the words that a check looks for in
+# the text: field.leave (one of them, with commas), case.not_advice, tree.support and compare.unknown.
+kind.principle: Principle
+kind.mechanism: Mechanism
+kind.evidence: Evidence
+kind.organism: Organism
+kind.case: Case
+kind.field: Fieldwork
+kind.tree: Tree
+kind.compare: Comparison
+principle.scope: "Scope: {scope}"
+principle.evidence: "Evidence: {refs}"
+evidence.question: Question
+evidence.method: Method
+evidence.control: Control
+evidence.observation: Observation
+evidence.result: Result
+evidence.rules_out: Rules out
+evidence.open: Open
+organism.taxonomy: "NCBI Taxonomy {number}"
+case.not_advice: not medical advice
+case.note: This story explains a disease. It is not medical advice.
+field.leave: leave, back, as it was, as they were
+tree.file: "Tree file: {path}"
+tree.support: support
+compare.unknown: not known
 
 note.parents: For parents
 note.teachers: For teachers
@@ -71,6 +109,7 @@ num.grade.rule_of_thumb: rule of thumb
 
 cite.two: "{first} and {second}"
 cite.many: "{first} et al."
+cite.others: "{first} and others"
 cite.ordinal: "{number}{suffix, select, st {st} nd {nd} rd {rd} other {th}}"
 cite.edition: "{ordinal} edition."
 cite.thesis: "PhD thesis, {school}."
