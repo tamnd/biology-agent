@@ -4,6 +4,8 @@ All notable changes to biology-agent are in this file. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-22
+
 ### Added
 
 - `bhb.figlib.bio`, the biology kit: a bacterium, an animal cell, a plant cell, a yeast cell, the membrane, the nucleus and its envelope, the mitochondrion, the chloroplast, the endoplasmic reticulum, the Golgi apparatus, the ribosome and the cytoskeleton, each at three levels of detail and at true size. The sizes are in one table with their sources. The labels have Vietnamese names in the library.
