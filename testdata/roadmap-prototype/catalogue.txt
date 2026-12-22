@@ -1,0 +1,260 @@
+S1|Living Things Around Us|elementary|1,2|130|||
+S2|My Body|elementary|1,2|130|||
+S3|Plants and Seeds|elementary|2,3|140|S1||
+S4|Animals and Their Homes|elementary|2,3|140|S1||
+S5|Habitats and Food Webs|elementary|3,4|150|S3,S4||
+S6|Life Cycles and Families|elementary|3,4|150|S3,S4||
+S7|Staying Healthy|elementary|4,5|160|S2||
+S8|Life Long Ago|elementary|4,5|160|S5,S6||
+S9|Cells|middle|6|230|S6,S7||
+S10|The Variety of Life|middle|6,7|240|S8,S9||
+S11|The Human Body|middle|7,8|260|S9||
+S12|Plants at Work|middle|7|220|S9||
+S13|Reproduction and Heredity|middle|7,8|230|S9|S13|
+S14|Ecosystems|middle|7,8|240|S10,S12|S13|
+S15|Evolution at School|middle|8|220|S10,S13||
+S16|The Chemistry of Life|high|9,10|300|S12|S15|physics3:S9
+S17|Cells and Energy|high|10|320|S16||
+S18|Genes and Inheritance|high|10,11|320|S13,S17,S25|S13|
+S19|DNA, Proteins and Biotechnology|high|11,12|320|S18||
+S20|How Plants Live|high|11|280|S17||
+S21|How Bodies Work|high|11|360|S11,S17||
+S22|Microbes, Immunity and Disease|high|11|280|S19,S21||
+S23|Evolution and the Tree of Life|high|12|300|S15,S19||
+S24|Ecology and Conservation|high|12|300|S14,S17|S18|
+S25|Biology Experiments and Data|high|10,11,12|280|S16|S22|
+S26|Olympiad Biology: Cells, Genes and Physiology|high|11,12|420|S20,S22||
+S27|Olympiad Biology: Organisms, Evolution and Ecology|high|11,12|400|S23,S24,S26||
+F1|Biology by the Numbers|undergraduate|1|300|C1||physics3:F1
+F2|Chemistry for Biology|undergraduate|1|460|S16|S18|
+F3|Organic Chemistry for Biology|undergraduate|1|400|F2||
+F4|Experiments and Statistics|undergraduate|1|420|S25|S22|
+F5|Mathematical Models in Biology|undergraduate|2|420|F1|N1|
+F6|Programming for Biologists|undergraduate|2|360|F4||
+F7|Laboratory Methods|undergraduate|2|420|M1,F4||
+F8|Physical Chemistry for Biology|undergraduate|3|400|M1,F5||physics3:T1
+F9|History of Biology|undergraduate|2|340|E1||
+F10|Philosophy of Biology|undergraduate|3|320|F9||
+F11|Bioethics and Biosafety|undergraduate|2|320|G1||
+F12|Everyday Biology|undergraduate|1|320|||
+F13|Microscopy and Imaging|graduate||420|F7,F8||physics3:E3
+F14|Statistical Modelling for Biology|graduate||450|F5,F6|P2|
+F15|Machine Learning for Biology|graduate||430|F14|C12|
+F16|Research Practice in the Life Sciences|graduate||320|F7,F11||
+F17|How People Learn Biology|graduate||340|F4,F10||
+F18|Research in Biology Education|research||320|F17||
+F19|Frontiers of Bioimaging|research||380|F13,F15||
+F20|Reproducibility and Causal Inference in the Life Sciences|research||350|F14,F16|P16|
+M1|Proteins and Enzymes|undergraduate|2|460|C1,F3||
+M2|Metabolism|undergraduate|2|440|M1||
+M3|Structural Biology|undergraduate|4|420|F8||
+M4|Chemical Biology|graduate||400|F7,F8||
+M5|Enzymology|graduate||400|M2,F8||
+M6|Protein Folding and Dynamics|graduate||430|M3||physics3:T2
+M7|Methods of Structure Determination|graduate||440|M3|N8|
+M8|Bioenergetics|graduate||400|M2,M3||
+M9|Lipids and Glycans|graduate||400|M2,C2||
+M10|Structure Prediction and Molecular Simulation|research||400|M6,F15||
+M11|Protein Design|research||380|M10||
+M12|Molecular Machines|research||380|M6,M7||
+M13|Disordered Proteins and Condensates|research||360|M6,C2||
+M14|Metabolic Regulation and Metabolomics|research||380|M5,C4||
+M15|Natural Products and Biosynthesis|research||360|M4,M5||
+M16|Metals and Redox Biology|research||350|M8||
+C1|Cell Biology|undergraduate|1|460|S17||
+C2|Molecular Biology of the Cell|undergraduate|3|460|G2||
+C3|Cytoskeleton and Cell Mechanics|graduate||400|C2,F8||
+C4|Cell Signalling|graduate||420|C2,F5||
+C5|Cell Cycle, Division and Death|graduate||410|C2||
+C6|Organelles and Membrane Traffic|graduate||400|C2||
+C7|Protein Quality Control and Autophagy|research||370|C6||
+C8|Mitochondria and Organelle Contacts|research||370|C6,M8||
+C9|Mechanobiology and Cell Migration|research||370|C3||
+C10|Chromosome Segregation and Genome Stability|research||370|C5,G9||
+C11|Senescence and the Ways Cells Die|research||360|C5||
+C12|Signalling Dynamics and Cell Decisions|research||360|C4,T4||
+C13|Cell Shape, Polarity and Cilia|research||350|C3,C6||
+G1|Genetics|undergraduate|1|460|C1,S18|S21|
+G2|Molecular Biology|undergraduate|2|460|G1,M1||
+G3|Genomics|undergraduate|3|420|G2,F6||
+G4|Human Genetics|undergraduate|3|400|G2,F4||
+G5|Bioinformatics Algorithms|undergraduate|4|430|G3|D12|
+G6|Transcription and Gene Regulation|graduate||430|C2||
+G7|Chromatin and Epigenetics|graduate||420|C2,G3||
+G8|RNA Biology|graduate||400|C2||
+G9|DNA Replication, Repair and Recombination|graduate||400|C2||
+G10|Quantitative and Statistical Genetics|graduate||450|G4,E2,F14||
+G11|Genome Editing|graduate||380|F7,F11,G3||
+G12|Single-Cell and Spatial Genomics|research||390|G7,F15||
+G13|The Genome in Three Dimensions|research||360|G6,G7||
+G14|Genome Language Models|research||380|G5,G6,F15||
+G15|The Genetics of Complex Traits|research||390|G10|P15|
+G16|Rare Variants and Genomic Medicine|research||370|G10||
+G17|Mobile DNA and Genome Conflict|research||360|G7,E6||
+G18|Non-Coding RNA and RNA Modification|research||370|G8||
+G19|Pangenomes and Genome Assembly|research||370|G5||
+G20|Translation and Proteomics|research||380|G8,M7||
+G21|Frontiers of Genome Engineering|research||370|G9,G11||
+D1|Developmental Biology|undergraduate|3|450|G2||
+D2|Stem Cells|graduate||400|D1,C2||
+D3|Evolution of Development|graduate||400|D1,E3||
+D4|Reproductive Biology|graduate||390|D1,A2||
+D5|The Biology of Ageing|graduate||390|A2,C5||
+D6|Morphogenesis and Pattern Formation|research||380|D1,C3|C23|
+D7|Organoids and Embryo Models|research||370|D2,F11||
+D8|Regeneration|research||360|D2||
+D9|Why We Age|research||370|D5,E8||
+D10|Meiosis, Gametes and Fertility|research||360|D4,G9||
+D11|Cell Fate and Lineage|research||370|D2,G12||
+B1|Microbiology|undergraduate|2|450|G1||
+B2|Virology|undergraduate|3|400|B1,G2||
+B3|Microbial Physiology and Genetics|undergraduate|3|410|B1,G2,M2||
+B4|Protists and Parasites|undergraduate|3|390|B1,A1||
+B5|Microbial Ecology and Microbiomes|graduate||420|B3,G3,L1||
+B6|Bacterial Pathogenesis|graduate||400|B3,H1||
+B7|Antibiotics and Resistance|graduate||380|B3||
+B8|Archaea and Life at the Extremes|graduate||370|B3,E3||
+B9|Molecular Virology|graduate||400|B2,C2||
+B10|Phages and Bacterial Immunity|research||370|B2,B3||
+B11|The Human Microbiome|research||380|B5,H1,F14||
+B12|Virus Evolution and Emergence|research||370|B9,E6||
+B13|Biofilms and Microbial Societies|research||360|B5,E8||
+B14|The Evolution of Drug Resistance|research||360|B7,E8||
+B15|The Uncultured Majority|research||360|B5,B8||
+B16|Malaria and Other Parasitic Diseases|research||370|B4,H7||
+P1|Plant Biology|undergraduate|2|450|C1||
+P2|Plant Physiology|undergraduate|3|420|P1,M2||
+P3|Plant and Algal Diversity|undergraduate|3|420|P1,E1||
+P4|Fungi|undergraduate|3|390|B1||
+P5|Plant Development and Genetics|graduate||410|P2,D1||
+P6|Plant Immunity and Symbiosis|graduate||400|P2,B3||
+P7|Crop Science and Breeding|graduate||420|P2,G10||
+P8|Photosynthesis|research||390|P2,M8||
+P9|Plant Signalling|research||370|P5,C4||
+P10|Plants in a Changing Climate|research||370|P2,L6||
+P11|Crop Engineering|research||370|P7,G11||
+P12|Nitrogen Fixation|research||360|P6||
+P13|Fungal Networks and Fungal Disease|research||370|P4,P6||
+P14|The Evolution of Plants|research||360|P3,P5,E3||
+A1|Animal Diversity|undergraduate|1|460|S23||
+A2|Human Anatomy and Physiology|undergraduate|2|540|C1,S21||
+A3|Animal Physiology|undergraduate|3|450|A1,A2,M2||
+A4|Vertebrates|undergraduate|3|440|A1,E1||
+A5|Insects and Other Invertebrates|undergraduate|3|430|A1,E1||
+A6|Tissues and Comparative Anatomy|undergraduate|4|420|A2,A4||
+A7|Endocrinology|graduate||420|A2,C4||
+A8|Heart, Lungs and Kidneys|graduate||450|A3||
+A9|Biomechanics|graduate||400|A3||physics3:M1
+A10|Environmental and Exercise Physiology|graduate||390|A3||
+A11|Entomology|graduate||400|A5,A3,E3||
+A12|Metabolic Physiology, Obesity and Diabetes|research||380|A7||
+A13|Circadian Clocks|research||360|C4,A3||
+A14|Muscle, Locomotion and Flight|research||360|A9,C3||
+A15|Animals at the Limits|research||360|A10,E6||
+A16|Insect Societies, Vectors and Decline|research||370|A11,N9||
+A17|Heart and Vessels in Health and Disease|research||370|A8,H6||
+A18|Animal Systematics and Species Discovery|research||360|A4,A11||
+N1|Neuroscience|undergraduate|3|470|A2,G2||
+N2|Animal Behaviour|undergraduate|3|410|A1,E1,F4||
+N3|Sensory Biology|undergraduate|4|410|N1||
+N4|Cellular and Molecular Neuroscience|graduate||440|N1,C2||
+N5|Neural Circuits and Systems|graduate||440|N3||
+N6|Cognitive Neuroscience|graduate||430|N3,F14||
+N7|Computational Neuroscience|graduate||440|N1,F5,F6|N4|physics3:E1
+N8|Neural Development|graduate||390|N4,D1||
+N9|Behavioural Ecology|graduate||400|N2,E2,L1||
+N10|Connectomics|research||370|N5,N7||
+N11|Learning and Memory|research||380|N4,N7||
+N12|Sleep|research||350|N5,A13||
+N13|Movement and Decisions|research||370|N5,N7||
+N14|Neurodegeneration|research||380|N4,C7||
+N15|The Biology of Mental Illness|research||380|N4,N6,G15||
+N16|Pain, Touch and the Inner Senses|research||360|N4,N5||
+N17|Consciousness|research||360|N5,N6||
+N18|Neurotechnology|research||360|N5,N7||
+N19|Animal Minds and Communication|research||370|N9,N5||
+N20|Collective Behaviour|research||360|N9,N7||
+H1|Immunology|undergraduate|3|450|A2,G2||
+H2|Pharmacology|undergraduate|4|420|A2,C2||
+H3|The Mechanisms of Disease|undergraduate|4|450|H1,C2||
+H4|Epidemiology and Public Health|undergraduate|3|400|F4,B1||
+H5|Nutrition|undergraduate|3|360|A2,M2||
+H6|Molecular Pathology|graduate||420|H3,G4||
+H7|Molecular Immunology|graduate||440|H1,C4||
+H8|Cancer Biology|graduate||450|H3,C5||
+H9|Infectious Disease Dynamics|graduate||420|H4,F5|N4|
+H10|Drug Discovery|graduate||420|H2,M4||
+H11|Toxicology|graduate||370|H2,H4||
+H12|Clinical Trials and Evidence|graduate||380|H2,H4,F14||
+H13|Cancer Genomics and Evolution|research||380|H8,E6||
+H14|Cancer Immunotherapy|research||380|H7,H8||
+H15|Autoimmunity, Allergy and Inflammation|research||370|H7,H6||
+H16|Vaccines|research||380|H7,B9||
+H17|HIV, Tuberculosis and Viral Hepatitis|research||370|H7,B6,B9||
+H18|Emerging Infections and Pandemics|research||380|H9,B12||
+H19|Gene and Cell Therapy|research||370|H7,G11||
+H20|New Kinds of Medicine|research||360|H10||
+H21|Precision Medicine and Evidence|research||360|H12,G16||
+H22|Digital Pathology and Disease Atlases|research||350|H6,G12||
+E1|Evolution|undergraduate|1|460|G1,S23||
+E2|Population Genetics|undergraduate|3|430|E1,F5|P1|
+E3|Phylogenetics|undergraduate|3|410|E1,F6|P1|
+E4|The History of Life|undergraduate|2|440|E1,A1||
+E5|Human Evolution|undergraduate|3|400|E4||
+E6|Molecular Evolution|graduate||420|E2,E3,G3|P4|
+E7|Speciation|graduate||390|E2,E3||
+E8|Evolutionary Theory|graduate||430|E2|P4|
+E9|Palaeobiology and Macroevolution|graduate||430|E3,E4,F14||
+E10|The Origin of Life|research||380|M8,B8||
+E11|The Origin of Eukaryotes|research||360|B8,C6,E6||
+E12|Experimental Evolution|research||360|B3,E6,E8||
+E13|Ancient DNA|research||360|E5,E6||
+E14|Human Origins|research||370|E5,E7,E9||
+E15|The Tree of Life|research||380|E6,B8||
+E16|The Genomics of Adaptation|research||370|E6,G10||
+E17|The Origin of Animals|research||360|E9,D3||
+E18|Mass Extinctions|research||360|E9,L6||
+E19|Major Transitions and Multicellularity|research||360|E8,N9||
+E20|Hybrids and the Genomics of Speciation|research||360|E6,E7||
+E21|Dinosaurs and the Origin of Birds|research||360|E9,A9||
+L1|Ecology|undergraduate|2|450|E1,F4||
+L2|Populations and Communities|undergraduate|3|430|L1,F5||
+L3|Conservation Biology|undergraduate|3|400|L1||
+L4|Marine and Freshwater Biology|undergraduate|3|430|L1,A1||
+L5|Field Biology|undergraduate|1|340|A1||
+L6|Ecosystems and Biogeochemistry|graduate||430|L2,F2,P1||
+L7|Theoretical Ecology|graduate||430|L2|N10|
+L8|Biogeography and Macroecology|graduate||400|L2,E3||
+L9|Quantitative Field Ecology|graduate||410|L2,L5,F14||
+L10|Disease Ecology|graduate||380|L2,H9||
+L11|Soils, Forests and Farms|graduate||400|L6||
+L12|Global Change Biology|research||390|L6,L9||physics3:B6
+L13|The Biodiversity Crisis|research||380|L3,L8,L9||
+L14|The Ocean Biosphere|research||380|L4,L6,B5||physics3:B6
+L15|Stability, Food Webs and Tipping Points|research||370|L7||
+L16|Movement Ecology|research||350|L9,N9||
+L17|Rainforests and Coral Reefs|research||380|L4,L6,L8||
+L18|Metabolic Theory and Scaling|research||350|L7,A3||
+L19|Restoration, Rewilding and De-Extinction|research||360|L3,L9||
+L20|Coevolution and Species Interactions|research||370|E8,L7||
+T1|Systems Biology|undergraduate|4|430|G2,F5|N4|
+T2|Synthetic Biology|undergraduate|3|410|G2,F7,F11||
+T3|Bioengineering|graduate||420|T1,T2||
+T4|Gene Circuits and Networks|graduate||420|T1,G6|N10|
+T5|Stochastic Living Systems|graduate||420|T1,F8|P4|
+T6|Metabolic Modelling|research||360|T1,M5|C4|
+T7|Information and Noise in Cells|research||360|T4,T5|P5|
+T8|Minimal Cells and Synthetic Genomes|research||370|T2,G9||
+T9|Engineered Living Systems|research||370|T3,T4||
+T10|Tissue Engineering and Biomaterials|research||370|T3,D2||
+X1|Astrobiology|research||380|E10||physics3:A9
+X2|The Virtual Cell|research||380|G12,G14,T7||
+X3|What Is Life?|research||340|E10,T8,F10||
+X4|One Health|research||360|H18,L10||
+X5|The Living Planet|research||380|L12,L14,L15||
+X6|Biosecurity and the Governance of Biology|research||340|H18,T8||
+X7|Brain, Body and Immunity|research||370|N4,H7,B11||
+X8|Gene Drives and Engineered Wild Populations|research||350|E8,G21,L10||
+X9|Bioelectricity|research||340|D6,D8,N4||
+X10|AI and the Practice of Biology|research||370|G14,M11,F20||
+X11|Open Problems in Biology|research||340|X2,X3,X5||
