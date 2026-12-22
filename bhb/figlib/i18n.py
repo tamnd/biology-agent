@@ -23,6 +23,9 @@ A label is the text of a TikZ node, without the font switches in front of it (\\
 (Even) or a name with no vowel (hn). \\operatorname{...} is always an operator name. In a matplotlib figure, the
 labels are the texts of the figure (titles, axis labels, legends, annotations) as it is saved.
 
+The biology kit has its own translations (library()): "nucleus" is "nhân" in each figure, with no entry in a sidecar.
+An entry of the sidecar comes before them.
+
 The sidecar is read with all values as text, so true, no and 7 stay words, and the keys of the front matter of a
 translated file (source, source_hash, translator, reviewed_by) may sit at the top of it. A figure label that is one
 of these words is still a label: `source: mã nguồn` translates the label "source", while `source: figs/F4/x.py` is
@@ -61,6 +64,14 @@ def load(path: str) -> dict[str, str]:
         raise ValueError(f"{path}: a sidecar is a map of English labels to their translations")
     return {norm(k): v.strip() for k, v in data.items()
             if isinstance(v, str) and v.strip() and not is_meta(k, v.strip())}
+
+
+def library(folder: str) -> dict[str, str]:
+    """The translations that the library itself has: the labels of the parts of the biology kit (bio/words.py). The
+    entries of a sidecar come before them, so a sidecar needs only the labels of its own program."""
+    from .bio.words import WORDS
+
+    return WORDS.get(folder, {})
 
 
 def is_meta(key: str, value: str) -> bool:

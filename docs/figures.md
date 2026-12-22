@@ -73,6 +73,8 @@ Other modules:
 - `school`: `kid`, counters and `dots`, `die`, `ten_frame`, `tally`, `base_ten`, `number_track` and `jumps`, `hundred_square`, `bar` and `compare_bars`, `balance`, `machine` and `machine_box`, `array`, `fraction_strip`, `fraction_circle`, `coordinate_grid`, and the icons `car`, `road`, `apple` and `coin`. Each one takes numbers and draws from them.
 - `linalg`: `parallelogram`, `lattice`, `combination`, `unit_square` (the image of the unit square and its area), `planes_meet` (three planes in depth order, cut to a box, each in its own light tint and with its own outline through `edges`, the meeting set in the accent), `row_reduction` and `complex_plane`.
 - `physics`: the physics kit, described below.
+- `bio`: the biology kit, described below.
+- `mol`: the molecule kit, described below.
 - `mpl`: `setup`, `new`, `save` and `accent` for matplotlib, with the fonts of the book and output that is the same at each run.
 
 The old forms of a program still work: a module with a function `tikz()` that gives back the body of a TikZ picture, or with `draw(base)` that writes `base.pdf` and `base.svg` (or `base.png`) itself. `picture(canvas, w, h)` gives the TikZ of a canvas for a `tikz()` function.
@@ -107,6 +109,88 @@ def block_slope(c):
     ph.force(c, b.center, (0, -1.4), "m g")
     ph.force(c, b.center, 1.4 * s.n, "N")
 ```
+
+## The biology kit
+
+`from bhb.figlib import bio`
+
+The kit draws cells and their parts, tissues and whole bodies at true size. The unit of the canvas is the micrometre (`bio.NM` is a nanometre), so all that stands on one canvas has one scale. The sizes are in one table, `bhb/figlib/bio/sizes.py`: each entry has a value, the range, the organism with the condition, and the source (a BioNumbers number, a DOI or a stable page). An entry of the kind `model` is a choice of the drawing with no source, and its note says why. `bio.size("chloroplast length")` gives a size in micrometres and `bio.source(...)` its source.
+
+| Group | Helpers |
+| --- | --- |
+| Cells | `bacterium` (Escherichia coli, with `flagella=`), `animal_cell` (the sizes of a HeLa cell), `plant_cell` (the middle of a leaf), `yeast` (with a bud, `bud=0` for none) |
+| Parts of a cell | `membrane`, `nucleus`, `envelope` (a piece of the nuclear envelope with its pores), `mitochondrion`, `chloroplast`, `er`, `golgi`, `ribosome` (`kind="70S"` or `"80S"`), `cytoskeleton`, `vesicle` |
+| Tissues | `epithelium` (the lining of the small intestine, `cells=`), `neuron` (a motor neuron, `sheaths=`), `synapse`, `synaptic_cleft` (`long=`), `sarcomere` (`long=`, `rows=`, `bands=True` for the names of the bands), `muscle_fibre` (`long=`), `vessel` (`kind="artery"`, `"vein"` or `"capillary"`) |
+| Blood cells | `red_cell` (`kind="human"` or `"frog"`, `side=True` for the view from the side), `white_cell` (`kind="neutrophil"`, `"eosinophil"`, `"basophil"`, `"lymphocyte"` or `"monocyte"`), `platelet` (`side=`) |
+| Bodies | `person` (level 3 shows the organs), `mouse`, `fly` (Drosophila melanogaster), `worm` (Caenorhabditis elegans), `fish` (a zebrafish), `frog` (Xenopus laevis), `flower` (Arabidopsis thaliana, cut open), `seed` (a kidney bean, cut open). Level 1 is the plain outline |
+| Labels | `callouts(c, part, size)` puts the labels of a `Part` (or of a dict of names and points) in two columns beside the drawing, with lines that do not cross; `scale_bar(c, at, long)`; `not_to_scale(c, at)` |
+| Shapes | `bhb.figlib.bio.shape`: `blob`, `tube`, `spline`, `offset`, `bend`, `thread`, `mesh`, `union` (one outline round shapes that overlap) and `Room`, which finds free places in an outline |
+
+Each drawing function takes `at` (the place of the middle), `angle`, `level` and `seed`. Level 1 is an icon, level 2 is for teaching, level 3 is a plate for the full width of a page. The seed sets the uneven lines: the same seed gives the same drawing. The function gives back a `Part` with its outline, its true `size`, the `counts` of what it drew and the `spots`, the places for labels by their English names.
+
+```python
+from bhb.figlib import FULL, bio, figure
+
+
+@figure("c1-animal-cell", size=(FULL, 3.4))
+def animal_cell(c):
+    cell = bio.animal_cell(c, level=2)
+    bio.scale_bar(c, (cell.box[1] - 5, cell.box[2]), 5)
+    bio.callouts(c, cell, (FULL, 3.4))
+```
+
+- A colour means a kind of thing, the same in all volumes: `style.BIO` has DNA (blue), RNA (orange), protein (plum), membrane (brown), energy (dark red), water (light blue), signal (pink), plastid (green) and wall (olive). The colours pass `style.check_series`. No part is told by its colour alone: its shape or its label tells it too.
+- A drawing that is not at true size must say it. In a whole cell the bags of the Golgi apparatus are 2.6 times too thick, because they are too thin to see, and level 1 draws fewer and larger parts. Say it in the caption, or put `not_to_scale` on the drawing.
+- A body or a tissue has units from nanometres to metres on the same canvas: a person is 1.7e6 long. `scale_bar` writes its length in the unit that fits.
+- The bodies are drawn from their proportions in `bodies.py`; no silhouette is copied. The person has the neutral colour of the family `membrane`.
+- The Vietnamese names are in `bhb/figlib/bio/words.py`, so a figure that uses only labels of the kit needs no sidecar for `bhb figs --lang vi`. An entry of a sidecar comes before them.
+- The outlines of proteins and ribosomes are in `bhb/figlib/bio/data/outlines.json`, each with the code of its structure in the Protein Data Bank. `scripts/trace_protein.py` made them from the coordinates.
+- `Canvas` has three methods for organic shapes: `spline` (a smooth curve; with `real=` its thickness is in the units of the canvas), `shapes` (many outlines in one path) and `stipple` (thousands of dots in a few paths). Each takes `clip=`, a polygon that cuts the drawing.
+
+## The molecule kit
+
+`from bhb.figlib import mol`
+
+The kit draws DNA, RNA, proteins and small molecules at true size, on the same canvas as the biology kit: a double helix can stand beside a ribosome, and a protein in a membrane.
+
+| Group | Helpers |
+| --- | --- |
+| DNA and RNA | `dna(form="helix")`, `"ladder"` or `"line"`; `rna(form="line")`, `"ladder"` (a hairpin) or `"helix"`. `seq=` is the sequence of strand 1 from 5' to 3', `letters=True` writes the bases, `ends=True` marks 5' and 3', and `path=` bends the axis |
+| Proteins | `protein(c, name)` draws the outline of a molecule of `proteins()`, `ribbon(c, name)` the course of the chain of a protein of `ribbons()`; `ribbon(c, mol.alpha_helix(18))` and `ribbon(c, mol.beta_sheet(4, 8))` draw an ideal helix and an ideal sheet |
+| Small molecules | `structure(c, name)` draws the lines and letters of a chemist, with `mark=` for the groups that stand on a tint; `balls(c, name)` the atoms in space, with `sticks=True` for the bonds. The name is one of `small_molecules()` or a SMILES |
+
+```python
+from bhb.figlib import FULL, bio, figure, mol
+
+
+@figure("c1-dna", size=(FULL, 1.4))
+def dna(c):
+    helix = mol.dna(c, pairs=32)
+    bio.scale_bar(c, (helix.box[1] - 2 * bio.NM, helix.box[2]), 2 * bio.NM)
+    bio.callouts(c, helix, (FULL, 1.4))
+```
+
+- The double helix is computed from the turn and the rise in `sizes.py` and from the atoms of a real duplex (PDB 1BNA and 1QC0). It is right-handed, and `tests/test_figlib_mol.py` proves it from the coordinates and from the picture. Do not turn a picture of a helix into its mirror image in another program.
+- A structure of the kit is for the form of the molecule at pH 7: an amino acid has the groups NH3+ and COO-. The wedges are read back from the drawing in a test, so the drawing has the hand of the molecule.
+- The molecules of `small_molecules()` need no other package. A SMILES that is not in the table needs RDKit: `uv sync --extra chem`. RDKit has the BSD licence, and it needs only numpy and Pillow.
+- `source(name)` gives the entry of the Protein Data Bank and the paper of a protein. The caption of the figure must name it.
+- The data files are made by four programs: `scripts/fit_helix.py`, `scripts/trace_fold.py`, `scripts/trace_protein.py` and `scripts/layout_molecules.py`. Each one gives the same file from the same input.
+
+### Open points of the two kits
+
+These points need a decision or a check. Take a point out of the list when it is settled.
+
+- These sizes of cells have no source of their own and are marked `model` in `sizes.py`: the width of the vacuole of yeast, the width of the nucleus of a leaf cell, and the length of a pilus, because its source gives only the width.
+- These sizes of tissues and bodies are marked `model`. No source was opened for the wing of the fly, the flower, the nucleus of the enterocyte, the width of a dendrite, the width, the spacing and the rows of heads of the thick filament, the width of a myofibril and the width of a human muscle fibre. A source gives only a limit or another quantity for the length of the zebrafish, the width of the enterocyte, the axon terminal, the length of the sarcomere, the eosinophil and the basophil. A chapter that states one of these numbers must find its own source.
+- The sizes of the artery, the vein and the capillary are typical values of a textbook table, not measurements.
+- Inside a body only the whole length (and the width where the table has it) is a measured size. The proportions of the parts and the organs are a choice of the drawing.
+- Some parts are larger than they are, or fewer: the cells in the wall of an artery and a vein, the small vessels in that wall, the myofibrils at the end of a muscle fibre, and the nodes of Ranvier. The axon of `neuron` is cut short at the double strokes, and its dendrites are short. The caption must say it.
+- In a whole cell the bags of the Golgi apparatus are 2.6 times too thick, and level 1 of `golgi` draws them twice as thick as they are. The caption of a figure that uses them must say it.
+- The label `ovary` means the ovary of a flower (bầu nhuỵ). The glossary has only the ovary of an animal (buồng trứng), so a figure of an animal needs an entry in its sidecar.
+- The Vietnamese names under "not in the glossary yet" in `words.py` need a check by a translator, and then an entry in the glossary of the handbook.
+- All bonds of `structure` have one length, as in the drawings of a chemist. Only `balls` shows the true lengths. The places of its atoms come from the force field MMFF94 of RDKit, except for O2 and CO2, which have the measured lengths.
+- The bend of a DNA line in the gallery is a choice of the picture, not a measured shape.
+- A coenzyme as `NAD` is too wide for a figure of half a page: its letters touch. Give it the full width.
 
 ## Pictures beside the programs
 
@@ -219,6 +303,9 @@ model: function (v) {
 
 ## Tools
 
+- `uv sync --extra chem` installs RDKit, for a molecule by its SMILES.
 - `uv sync --extra plots` installs matplotlib for `backend="mpl"`. The TikZ figures need only numpy, Tectonic and poppler (`pdfseparate`, `pdftocairo`; the package `poppler-utils` on Debian and Ubuntu, `poppler` in Homebrew). Without one of them `bhb figs` stops with the name of the program and its package.
-- `uv run python scripts/gallery.py` draws every example of `docs/figures/examples/` into small PNGs in `docs/figures/` and writes [figures/gallery.md](figures/gallery.md).
+- `uv run python scripts/gallery.py` draws every example of `docs/figures/examples/` into small PNGs in `docs/figures/` and writes [figures/gallery.md](figures/gallery.md). With names of example files it draws only those. `uv run python scripts/gallery.py cells --sheet DIR` writes one contact sheet with all the pictures of `cells.py` into DIR and changes nothing else: look at it before a commit.
+- `uv run pytest tests/test_figlib_mol.py` tests the molecule kit: the hand and the sizes of the helices, the formulas, the bonds and the hand of the small molecules, and the size of the proteins.
+- `uv run pytest tests/test_figlib_bio.py` tests the biology kit: the true sizes, the shapes, the levels, the Vietnamese names and that the same input gives the same drawing.
 - `uv run pytest tests/test_figlib.py tests/test_figlib_physics.py` tests the geometry, the depth order, the colour check, the canvas, the kits (the physics kit too), the records and F003.

@@ -4,6 +4,21 @@ All notable changes to biology-agent are in this file. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added
+
+- `bhb.figlib.bio`, the biology kit: a bacterium, an animal cell, a plant cell, a yeast cell, the membrane, the nucleus and its envelope, the mitochondrion, the chloroplast, the endoplasmic reticulum, the Golgi apparatus, the ribosome and the cytoskeleton, each at three levels of detail and at true size. The sizes are in one table with their sources. The labels have Vietnamese names in the library.
+- Tissues in the biology kit: an epithelium, a neuron, a synapse and its cleft, a sarcomere, a muscle fibre, an artery, a vein and a capillary, and the cells of the blood. Bodies: a person with the organs, a mouse, a fly, a worm, a zebrafish, a frog, a flower and a seed. All are drawn by programs from their measured lengths.
+- `bhb.figlib.mol`, the molecule kit: DNA and RNA as a helix, a ladder or a line, the outlines of 22 proteins and ribosomes and the ribbons of six, and 83 small molecules as a structure or as balls. A molecule that is not in the table is drawn from its SMILES with RDKit, the new extra `chem`.
+- `style.BIO`, the colours of the biology kit, one for each kind of thing, checked for colour-blind readers.
+- `Canvas.spline`, `Canvas.shapes` and `Canvas.stipple` for organic shapes, with a line thickness in the units of the drawing and a clip.
+- `scripts/gallery.py` takes the names of example files, and `--sheet DIR` writes a contact sheet.
+- `scripts/trace_protein.py`, which traces the outlines of proteins and ribosomes from their coordinates, and `scripts/fit_helix.py`, `scripts/trace_fold.py` and `scripts/layout_molecules.py`, which make the data of the molecule kit.
+
+### Changed
+
+- `scripts/gallery.py` keeps the exact colours of the paper and the text in the PNGs, and chooses the other colours better.
+- The hash of the figure library covers its subpackages and their data, so each figure of `bhb.figlib` is drawn again once.
+
 ## [0.2.0] - 2026-12-22
 
 ### Added
