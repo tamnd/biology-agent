@@ -15,7 +15,7 @@ Các bước của @mech:helix-copies là một trong ba ý tưởng. Chuỗi xo
 
 *Đối chứng.* DNA của tế bào chỉ có nitrogen nặng và DNA của tế bào chỉ có nitrogen nhẹ đánh dấu hai đầu của thang đo.
 
-*Kết quả.* Sau một thế hệ, toàn bộ DNA nằm trong một vạch, ở chính giữa hai đầu. Sau hai thế hệ có hai vạch: một ở vị trí chính giữa, và một ở vị trí của DNA nhẹ [@meselson1958; @clark2018, Section 14.3].
+*Kết quả.* Sau một thế hệ, toàn bộ DNA nằm trong một vạch, ở chính giữa hai đầu. Sau hai thế hệ có hai vạch: một ở vị trí chính giữa, và một ở vị trí của DNA nhẹ [@meselson1958; @clark2018, Mục 14.3].
 
 *Loại trừ.* Nếu chuỗi xoắn kép cũ còn nguyên, sau một thế hệ phải có một vạch nặng và một vạch nhẹ. Nếu mọi mạch đều có những đoạn cũ, sau hai thế hệ không thể có vạch nhẹ.
 
