@@ -396,13 +396,14 @@ _LIBRARY: list[str] = []
 
 
 def _library() -> str:
-    """The sha256 of the source of bhb.figlib (read once in a process)."""
+    """The sha256 of the source of bhb.figlib with its subpackages and their data (read once in a process)."""
     if _LIBRARY:
         return _LIBRARY[0]
     h = hashlib.sha256()
     d = os.path.join(os.path.dirname(__file__), "figlib")
-    for f in sorted(glob.glob(os.path.join(d, "*.py"))):
-        h.update(os.path.basename(f).encode() + b"\0" + open(f, "rb").read())
+    for f in sorted(glob.glob(os.path.join(d, "**", "*"), recursive=True)):
+        if f.endswith((".py", ".json")):
+            h.update(os.path.relpath(f, d).replace(os.sep, "/").encode() + b"\0" + open(f, "rb").read())
     _LIBRARY.append(h.hexdigest())
     return _LIBRARY[0]
 
@@ -1276,7 +1277,8 @@ def run_lang(root: str, lang: str, code: str = "all", only: str = "", jobs: int 
             continue
         os.makedirs(os.path.dirname(base), exist_ok=True)
         try:
-            t = _produce(p, loaded, base, {}, i18n.load(side), comma=folder in i18n.DECIMAL_COMMA)
+            words = {**i18n.library(folder), **i18n.load(side)}
+            t = _produce(p, loaded, base, {}, words, comma=folder in i18n.DECIMAL_COMMA)
         except Exception as e:
             print(f"figure {p.code}/{p.name} ({folder}): {type(e).__name__}: {e}", file=sys.stderr)
             failed.append(f"{p.code}/{p.name}")
@@ -1328,7 +1330,7 @@ def label_report(root: str, lang: str, code: str = "all") -> list[tuple[Program,
             alts: dict[str, str] = {}
             try:
                 # an entry of the sidecar that is the exact text of a label counts, even a single letter
-                words = i18n.load(side)
+                words = {**i18n.library(folder), **i18n.load(side)}
                 _produce(p, loaded, os.path.join(tmp, p.name), alts, words, found)    # the labels go to found
             except Exception:
                 continue

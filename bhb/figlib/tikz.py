@@ -25,6 +25,7 @@ from .geom import fmt
 from .space import Camera, Poly3, Seg3, order
 
 BACK, FILL, MAIN, MARK, LABEL = range(5)
+CLIPPED = ("path", "angle", "shapes", "stipple")      # the kinds of items that the window of a canvas cuts
 CM = 2.54          # centimetres in an inch
 PT = 2.54 / 72.27  # centimetres in a TeX point
 
@@ -142,6 +143,38 @@ class Canvas:
             return None
         return self._add(layer, "path", pts=pts, color=color, width=width, dash=dash, closed=closed, fill=fill,
                          opacity=opacity, arrow=arrow, smooth=smooth)
+
+    def spline(self, pts, color="ink", width: float = style.VECTOR, closed: bool = False, fill=None,
+               opacity: float | None = None, layer: int = MAIN, dash: str = "solid", arrow: str = "",
+               real: float | None = None, cap: str = "", clip=None):
+        """A smooth curve through pts (Catmull-Rom, written as Bezier curves): an organic outline from few points.
+        With `real` the line is that thick in the units of the canvas, so a membrane of 4 nm is 4 nm thick; width is
+        then the least width in points. cap="round" rounds the ends. clip is a closed polygon that cuts the curve."""
+        it = self.path(pts, color=color, width=width, dash=dash, closed=closed, fill=fill, opacity=opacity,
+                       layer=layer, arrow=arrow)
+        if it is not None:
+            it.update(spline=True, real=real, cap=cap, clip=None if clip is None else self.P(clip))
+        return it
+
+    def shapes(self, outlines, color=None, width: float = style.CONSTR, fill=None, opacity: float | None = None,
+               layer: int = FILL, spline: bool = True, closed: bool = True, real: float | None = None, cap: str = "",
+               clip=None):
+        """Many outlines of one style as one path: ribosomes, vesicles, the holes of a region. Outlines that lie
+        inside another one cut a hole in it (the even-odd rule)."""
+        outlines = [self.P(p) for p in outlines if len(p) > 1]
+        if not outlines:
+            return None
+        return self._add(layer, "shapes", outlines=outlines, color=color, width=width, dash="solid", fill=fill,
+                         opacity=opacity, arrow="", spline=spline, closed=closed, real=real, cap=cap,
+                         clip=None if clip is None else self.P(clip))
+
+    def stipple(self, pts, size: float, color="ink", layer: int = FILL, least: float = 0.25, clip=None):
+        """Round dots of the diameter `size` in the units of the canvas (never less than `least` points), all in a
+        few paths. This is the way to draw thousands of ribosomes."""
+        pts = np.asarray(pts, float).reshape(-1, 2)
+        for i in range(0, len(pts), 400):
+            self._add(layer, "stipple", pts=pts[i:i + 400], color=color, width=least, dash="solid", fill=None,
+                      opacity=None, arrow="", real=size, cap="round", clip=None if clip is None else self.P(clip))
 
     def segment(self, p, q, color="ink", width: float = style.VECTOR, dash: str = "solid", **kw):
         return self.path([p, q], color=color, width=width, dash=dash, **kw)
@@ -407,9 +440,13 @@ class Canvas:
             return self.window
         xs, ys = [], []
         for it in items if items is not None else self.all_items():
-            if it["kind"] == "path":
+            if it["kind"] in ("path", "stipple"):
                 xs += list(it["pts"][:, 0])
                 ys += list(it["pts"][:, 1])
+            elif it["kind"] == "shapes":
+                for q in it["outlines"]:
+                    xs += list(q[:, 0])
+                    ys += list(q[:, 1])
             elif it["kind"] in ("dot", "label", "angle", "right", "tick"):
                 p = it["p"] if "p" in it else it["v"]
                 xs.append(p[0])
@@ -624,12 +661,16 @@ def _opts(it) -> str:
         if it["arrow"]:
             t = tip(it["width"])
             o.append({"->": f"-{{{t}}}", "<-": f"{{{t}}}-", "<->": f"{{{t}}}-{{{t}}}"}[it["arrow"]])
+        if it.get("cap") == "round":
+            o.append("line cap=round,line join=round")
     else:
         o.append("draw=none")
     if it["fill"] is not None:
         o.append(f"fill={tc(it['fill'])}")
         if it["opacity"] is not None and it["opacity"] < 1:
             o.append(f"fill opacity={fmt(it['opacity'], 2)}")
+        if it["kind"] == "shapes":
+            o.append("even odd rule")
     return ",".join(o)
 
 
@@ -637,15 +678,49 @@ def _c(p) -> str:
     return f"({fmt(p[0])},{fmt(p[1])})"
 
 
+def _spline(pts, closed: bool) -> str:
+    """The Bezier curves of the Catmull-Rom spline through pts (page coordinates), as a TikZ path."""
+    p = np.asarray(pts)
+    if closed:
+        before, after, nxt = np.roll(p, 1, axis=0), np.roll(p, -2, axis=0), np.roll(p, -1, axis=0)
+    else:
+        nxt = p[1:]
+        before = np.vstack([p[:1], p[:-2]])
+        after = np.vstack([p[2:], p[-1:]])
+        p = p[:-1]
+    a, b = p + (nxt - before) / 6, nxt - (after - p) / 6
+    out = [_c(p[0])]
+    out += [f".. controls {_c(u)} and {_c(v)} .. {_c(q)}" for u, v, q in zip(a, b, nxt, strict=True)]
+    return " ".join(out) + (" -- cycle" if closed else "")
+
+
 def _write(items, T, clip) -> str:
     out: list[str] = []
+    unit = float(np.linalg.norm(T((1.0, 0.0)) - T((0.0, 0.0))))     # centimetres in one unit of the canvas
+    cut, cut_id = None, None                                        # the open scope of a clipped item
     segs: list[tuple[np.ndarray, np.ndarray]] = []
     dots: list[tuple[np.ndarray, float]] = []
     clipped = [] if clip else None
     for it in items:
         k = it["kind"]
         line = None
-        if k == "path":
+        if it.get("real"):
+            it = {**it, "width": max(it["real"] * unit / PT, it["width"])}
+        if k == "shapes":
+            body = []
+            for q in it["outlines"]:
+                pts = [T(p) for p in q]
+                body.append(_spline(pts, it["closed"]) if it["spline"] else
+                            " -- ".join(_c(p) for p in pts) + (" -- cycle" if it["closed"] else ""))
+            line = f"\\path[{_opts(it)}] " + "\n".join(body) + ";"
+        elif k == "stipple":
+            line = f"\\path[{_opts(it)}] " + " ".join(f"{_c(T(p))} -- +(0,0.001)" for p in it["pts"]) + ";"
+        elif k == "path" and it.get("spline"):
+            pts = [T(p) for p in it["pts"]]
+            if it["color"] is not None:
+                segs += list(zip(pts[:-1], pts[1:], strict=True))
+            line = f"\\path[{_opts(it)}] {_spline(pts, it['closed'])};"
+        elif k == "path":
             pts = [T(p) for p in it["pts"]]
             if it["color"] is not None:
                 segs += list(zip(pts[:-1], pts[1:], strict=True))
@@ -729,10 +804,20 @@ def _write(items, T, clip) -> str:
         elif k == "raw":
             line = it["code"]
         if line:
-            if clipped is not None and it["layer"] in (BACK, FILL, MAIN) and k in ("path", "angle"):
-                clipped.append(line)
+            to = clipped if clipped is not None and it["layer"] in (BACK, FILL, MAIN) and k in CLIPPED else out
+            if it.get("clip") is not None:      # items next to each other with the same clip share one scope
+                if cut_id == (id(it["clip"]), id(to)):
+                    cut.insert(-1, line)
+                    continue
+                edge = " -- ".join(_c(T(p)) for p in it["clip"])
+                cut = ["\\begin{scope}", f"\\clip {edge} -- cycle;", line, "\\end{scope}"]
+                to.append(cut)
+                cut_id = (id(it["clip"]), id(to))
             else:
-                out.append(line)
+                cut, cut_id = None, None
+                to.append(line)
+    out = ["\n".join(x) if isinstance(x, list) else x for x in out]
+    clipped = clipped and ["\n".join(x) if isinstance(x, list) else x for x in clipped]
     # the labels last, each placed against everything drawn and the labels before it
     frame = None
     if clip:

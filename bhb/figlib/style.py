@@ -30,6 +30,22 @@ SERIES = ["1D4ED8", "B45309", "0D9488", "86198F", "BE123C"]
 SERIES_DASH = ["solid", "dashed", "dotted", "dash dot", "densely dashed"]
 SEPARATION = 15.0
 
+# The colours of the biology kit (bhb.figlib.bio), where a colour means a thing: DNA is always blue, RNA orange, protein
+# plum, and so on, in every volume. They pass check_series(): 3:1 contrast on white, and each pair stays apart for the
+# three kinds of colour blindness. A part never shows a thing by colour alone: the shape of its outline, a pattern or a
+# label tells it too, so the parts read in grey print.
+BIO = {
+    "dna": "3A4CA6",         # DNA, chromatin, the nucleus
+    "rna": "D0691A",         # RNA, ribosomes
+    "protein": "5B1766",     # proteins, the cytoskeleton, the Golgi apparatus and its vesicles
+    "membrane": "7A5A14",    # lipids and membranes, the endoplasmic reticulum
+    "energy": "7C0E18",      # mitochondria, ATP and the other energy carriers
+    "water": "2493B8",       # water, the sap of a vacuole
+    "signal": "B0407F",      # signals, hormones, transmitters, lysosomes
+    "plastid": "1E6E46",     # chloroplasts, photosynthesis, leaves
+    "wall": "7B8F4E",        # cell walls and other carbohydrates
+}
+
 # Line weights in points (1/72 inch).
 CURVE = 1.2      # the main curve or object of a figure
 VECTOR = 0.8     # arrows; a second curve
@@ -89,7 +105,7 @@ def accent() -> str:
 
 
 NAMES = {"ink": INK, "muted": MUTED, "grey": MUTED, "mutedtext": MUTED_TEXT, "light": LIGHT, "white": WHITE,
-         "rust": ACCENT, **{f"series{i + 1}": c for i, c in enumerate(SERIES)}}
+         "rust": ACCENT, **BIO, **{f"series{i + 1}": c for i, c in enumerate(SERIES)}}
 
 
 def hexof(name: str) -> str:
@@ -124,6 +140,7 @@ def preamble_colours(code: str) -> str:
     lines = [f"\\definecolor{{ink}}{{HTML}}{{{INK}}}", f"\\definecolor{{muted}}{{HTML}}{{{MUTED}}}",
              f"\\definecolor{{light}}{{HTML}}{{{LIGHT}}}", f"\\definecolor{{accent}}{{HTML}}{{{ACCENT}}}",
              f"\\definecolor{{mutedtext}}{{HTML}}{{{MUTED_TEXT}}}"]
+    lines += [f"\\definecolor{{{name}}}{{HTML}}{{{c}}}" for name, c in BIO.items()]
     lines += [f"\\definecolor{{series{i + 1}}}{{HTML}}{{{c}}}" for i, c in enumerate(SERIES)]
     return "\n".join(lines) + "\n"
 
