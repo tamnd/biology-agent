@@ -23,7 +23,7 @@ import re
 from collections import Counter
 from dataclasses import dataclass, field
 
-from . import blocks, index
+from . import blocks, evidence, index, molecules, numbers, organisms
 from .diag import Diags
 from .refs import CITE, Refs
 
@@ -58,6 +58,15 @@ KINDS = {
     "misconception": Kind("mis", "", "bhbmisconception"),
     "safety": Kind("", "", "bhbsafety"),
     "state": Kind("state", "", "bhbstate"),
+    # the biology blocks (evidence.py)
+    "principle": Kind("prin", "stmt", "bhbprinciple"),
+    "mechanism": Kind("mech", "stmt", "bhbmechanism"),
+    "evidence": Kind("ev", "stmt", "bhbevidence"),
+    "organism": Kind("org", "", "bhborganism"),
+    "case": Kind("case", "stmt", "bhbcase"),
+    "field": Kind("field", "stmt", "bhbfield"),
+    "tree": Kind("tree", "stmt", "bhbtree"),
+    "compare": Kind("cmp", "stmt", "bhbcompare"),
     "exercise": Kind("exr", "exercise", "bhbexercise"),
     "figure": Kind("fig", "figure"),
     "pitfall": Kind("pit", "", "bhbpitfall"),
@@ -207,6 +216,7 @@ class _Open:
     attrs: dict = field(default_factory=dict)
     depth: int = 0        # the blocks open inside a captured block
     block: blocks.Block | None = None   # the record of a science block, for the checks of blocks.py
+    foot: list[str] = field(default_factory=list)   # the lines at the end of the block, as the scope of a principle
 
 
 @dataclass
@@ -367,7 +377,7 @@ KATEX_TEX = {"\u00b5": "\\mu", "\u2126": "\\Omega", "\u212b": "\\text{Å}", "Å"
              "\u2013": "-", "\u2014": "-", "’": "'", "\u00a0": "~", "∶": ":"}
 _TEXT_ARG = re.compile(r"\\(?:text(?:rm|it|bf|sf|tt|normal|up|md)?|mbox|hbox)(?![A-Za-z])\s*(?=\{)")
 _QTY_ARGS = re.compile(r"\\qty(?![A-Za-z])\s*(?=\{)")
-_UNIT_ARG = re.compile(r"\\(?:unit|const)(?![A-Za-z])(?:\[[^\]]*\])?\s*(?=\{)")
+_UNIT_ARG = re.compile(r"\\(?:unit|const|num)(?![A-Za-z])(?:\[[^\]]*\])?\s*(?=\{)")
 
 
 def _group_end(tex: str, k: int) -> int:
@@ -505,7 +515,7 @@ widehat widetilde wp wr xLeftarrow xLeftrightarrow xRightarrow xdef xhookleftarr
 xleftharpoondown xleftharpoonup xleftrightarrow xleftrightharpoons xmapsto xrightarrow xrightharpoondown
 xrightharpoonup xrightleftharpoons yen zeta
 """.split())
-BHB_WORDS = frozenset({"const", "qty", "unit"})
+BHB_WORDS = frozenset({"const", "num", "qty", "unit"})
 _CONTROL = re.compile(r"\\(?:([A-Za-z]+)|.)", re.S)
 
 
@@ -513,7 +523,7 @@ def unknown_words(md: str, known: set[str] | frozenset[str] = frozenset()) -> li
     """(line from 0, column from 1, word) of each control word in the math of a Markdown text that is not in
     MATH_WORDS, not a macro of bhb and not in `known` (the macros of the notation registry, with no backslash), as
     \\foo in $\\foo{x}$. Code, comments, the body of \\text{...}, the unit of \\qty{value}{unit} and the argument of
-    \\unit and \\const are left alone."""
+    \\unit, \\const and \\num are left alone."""
     text = _masked(md)
     found = []
     for m in _MATH.finditer(text):
@@ -560,6 +570,11 @@ class Converter:
         self.cited_all: set[str] = set()   # by the volume
         self.macros: set[str] = set()   # the macros of the notation registry, with no backslash (S013)
         self.concepts = concepts        # concepts.Registry, or None for no concept checks
+        self.organisms = None           # organisms.Registry, or None for no check of the names of species
+        self.molecules = None           # molecules.Registry, or None for no check of the genes and the molecules
+        self.numbers = None             # numbers.Registry: the sources of its numbers are works of the chapter
+        self.species: set[str] = set()  # the species that the chapter has named so far
+        self.named: set[str] = set()    # the genes and the molecules that the chapter has named so far
         self.quantities = None          # gives the Markdown of the table of a ::: quantities block (book.py)
         self.allowed = allowed if allowed is not None else {volume.code}   # the volume and its prerequisites
         self.codes = codes or set()     # the volume codes of the series
@@ -600,6 +615,7 @@ class Converter:
         self.sec = chap
         self.cited = []
         self.used = set()
+        self.species, self.named = set(), set()
         self._n = Counter()
 
     def number(self, counter: str) -> str:
@@ -646,6 +662,7 @@ class Converter:
         self.role = role
         self._link = None
         self._katex(f.body, 0)
+        numbers.cite(self, f.body)
         return self.text(f.body)
 
     def _katex(self, md: str, i: int):
@@ -657,8 +674,8 @@ class Converter:
         for line, col, word in unknown_words(md, self.macros):
             self.fault(i + line, "S013", f"\\{word} is not a command of the math of the site (KaTeX) and of the PDF "
                        "(LaTeX), and the build stops there",
-                       "use a command of KaTeX that LaTeX also knows, a macro of bhb (\\qty, \\unit, \\const) or a "
-                       "macro of the notation registry", col=col)
+                       "use a command of KaTeX that LaTeX also knows, a macro of bhb (\\qty, \\unit, \\const, \\num) "
+                       "or a macro of the notation registry", col=col)
         for line, col, chars in unkatex(md):
             fix = ", ".join(f"{c} as {KATEX_TEX[c]}" for c in chars if c in KATEX_TEX)
             self.fault(i + line, "S012", f"KaTeX does not take {', '.join(repr(c) for c in chars)} in math, and the "
@@ -688,6 +705,8 @@ class Converter:
         s = _XREF.sub(lambda m: self._xref(m, i), s)
         if "idx" in s:
             s = index.plain(s)
+        s = organisms.inline(self, s, i, plain)
+        s = molecules.inline(self, s, i, plain)
         while "\x00" in s:
             s = re.sub(r"\x00(\d+)\x00", lambda m: keep[int(m[1])], s)
         return s
@@ -1106,6 +1125,11 @@ class Converter:
             self._forms(ln, i)
             if not s.startswith("|") and not (self._stack and self._stack[-1].kind == "figure"):
                 ln = self._terms(ln, i)
+            if self._stack and self._stack[-1].kind == "evidence":      # *Question.* and the other parts
+                key, word, at = evidence.part(ln, self.text_lang, self.root)
+                if key:
+                    self._emit(f"[{word}.]{{.evpart latex-cmd=\"bhbevpart\"}}{self.inline(ln[at:], i)}")
+                    return
             self._emit(self.inline(ln, i))
             return
         m = _EQ.match(ln) if ends else None
@@ -1245,8 +1269,9 @@ class Converter:
             of = "check or problem" if kind == "answer" else "block"
             self.fault(i, "S004", f"::: {kind} needs the label of its {of}")
         inside = self._stack[-1].kind if self._stack else ""
-        if kind == "safety" and inside != "lab":
-            self.fault(i, "S004", "a safety block belongs inside a lab", "put it in the ::: lab block it is for")
+        if kind == "safety" and inside not in blocks.WITH_SAFETY:
+            self.fault(i, "S004", "a safety block belongs inside a lab or a field block",
+                       "put it in the ::: lab or the ::: field block it is for")
         elif inside and kind not in ("proof", "figure", "informal", "note", "safety"):
             self.fault(i, "S004", f"a {kind} block cannot be inside a {inside} block")
         o = _Open(kind, key, label_id(key) if key and not k.refers else "", start=i, close=colons,
@@ -1308,14 +1333,16 @@ class Converter:
 
     def _meta(self, parts: list[str]):
         """The line under the title of a box: the kind of a lab, its kit, the program of a simulation."""
-        if parts:
-            self._emit(f"[{' · '.join(parts)}]{{.boxmeta latex-cmd=\"bhbboxmeta\"}}")
-            self._emit("")
+        for ln in self._meta_lines(parts):
+            self._emit(ln)
+
+    def _meta_lines(self, parts: list[str]) -> list[str]:
+        return [f"[{' · '.join(parts)}]{{.boxmeta latex-cmd=\"bhbboxmeta\"}}", ""] if parts else []
 
     def _open_lab(self, o: _Open, name: str | None, k: Kind, i: int):
         self._numbered_box(o, name, k, i)
         a = o.attrs
-        kind, kit, adult = a.get("kind", ""), a.get("kit", ""), a.get("adult", "")
+        kind, kit = a.get("kind", ""), a.get("kit", "")
         if kind not in blocks.LAB_KINDS:
             kinds = f"{', '.join(blocks.LAB_KINDS[:-1])} or {blocks.LAB_KINDS[-1]}"
             self.fault(i, "S004", f"a lab needs kind={kinds}" + (f", not {kind}" if kind else ""),
@@ -1324,15 +1351,69 @@ class Converter:
             self.fault(i, "S004", f"the kit of a lab is one of {', '.join(blocks.KITS)}, not {kit}")
         if kind == "data" and not a.get("data"):
             self.fault(i, "S004", "a data lab names its data set, as {kind=data data=horizons-mars}")
-        if adult and adult not in blocks.YES + blocks.NO:
-            self.fault(i, "S004", f"adult= of a lab is true or false, not {adult}")
         parts = [self.s(f"lab.{kind}")] if kind in blocks.LAB_KINDS else []
         if kit in blocks.KITS:
             parts.append(self.s(f"kit.{kit}"))
         if kind == "data" and a.get("data"):
             parts.append(self.s("lab.data_set", name=f"`{a['data']}`"))
-        if adult in blocks.YES:
-            parts.append(self.s("lab.adult"))
+        self._meta(parts + self._activity(o, i))
+
+    def _open_principle(self, o: _Open, name: str | None, k: Kind, i: int):
+        """A statement of biology. Its scope and the evidence for it stand in a line under the statement."""
+        self._open_statement(o, name, k, i)
+        parts = []
+        if scope := o.attrs.get("scope", "").strip():
+            parts.append(self.s("principle.scope", scope=self.inline(scope, i, plain=True)))
+        if refs := self._named(blocks.listed(o.attrs.get("evidence", "")), i):
+            parts.append(self.s("principle.evidence", refs=refs))
+        o.foot = self._meta_lines(parts)
+
+    def _named(self, labels: list[str], i: int) -> str:
+        """The references to the labels that an attribute names, with commas. evidence.py reports a label that does
+        not exist, so it prints nothing here."""
+        return ", ".join(self.inline(f"@{x}", i) for x in labels if x in self.labels)
+
+    def _open_numbered(self, o: _Open, name: str | None, k: Kind, i: int):
+        self._numbered_box(o, name, k, i)
+
+    _open_mechanism = _open_evidence = _open_case = _open_compare = _open_numbered
+
+    def _open_field(self, o: _Open, name: str | None, k: Kind, i: int):
+        self._numbered_box(o, name, k, i)
+        self._meta(self._activity(o, i))
+
+    def _activity(self, o: _Open, i: int) -> list[str]:
+        """The words of the line under the title of a field activity or a lab; bad attributes are S004."""
+        parts, bad = evidence.activity(o.attrs, o.kind, self.s, lambda t: self.inline(t, i, plain=True))
+        for msg, hint in bad:
+            self.fault(i, "S004", msg, hint)
+        return parts
+
+    def _open_organism(self, o: _Open, name: str | None, k: Kind, i: int):
+        """The card of a species: its common name in the title, then its scientific name, its place on the tree, its
+        number in the taxonomy and its picture, from organisms.yaml."""
+        if o.label:
+            self.register(o.label, o.kind, "", o.anchor, i)
+        got = evidence.organism(self.root, o.attrs.get("organism", ""))
+        common = got.common(self.text_lang) if got else ""
+        title = self.s("kind.organism")
+        if name or common:
+            title += f" ({self.inline(name, i, plain=True) if name else common})"
+        self._box(o, "organism", title)
+        parts = [f"*{got.name}*"] if got else []
+        if got and got.place(self.text_lang):
+            parts.append(got.place(self.text_lang))
+        if got and got.taxid:
+            parts.append(self.s("organism.taxonomy", number=got.taxid))
+        if fig := self._named(blocks.listed(o.attrs.get("fig", "")), i):
+            parts.append(fig)
+        self._meta(parts)
+
+    def _open_tree(self, o: _Open, name: str | None, k: Kind, i: int):
+        self._numbered_box(o, name, k, i)
+        parts = [fig] if (fig := self._named(blocks.listed(o.attrs.get("fig", "")), i)) else []
+        if data := o.attrs.get("data", ""):
+            parts.append(self.s("tree.file", path=f"`data/{self.volume.code}/{data}`"))
         self._meta(parts)
 
     def _open_simulation(self, o: _Open, name: str | None, k: Kind, i: int):
@@ -1415,6 +1496,8 @@ class Converter:
             self.fault(i, "S004", "a figure needs the name of its program, as {fig=a1-planes-meet}")
         elif not self.collect:
             self.figures.append(prog)
+            if (own := next((x.block for x in reversed(self._stack) if x.block is not None), None)) is not None:
+                own.figures.append(prog)
             if o.label and self.role != "index" and o.label not in self.seen:
                 self.warn(i, "R004", f"the figure {o.label} comes before the text refers to it",
                           f"refer to it with @{o.label} before the figure")
@@ -1569,6 +1652,8 @@ class Converter:
         if o.head:                       # a block with no body: the head stands alone
             self._out.append(o.head)
             o.head = ""
+        if o.foot:
+            self._out += ["", *o.foot]
         if o.kind == "algorithm":
             self._algorithm(o)
             return

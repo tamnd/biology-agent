@@ -41,6 +41,9 @@ FAMILIES = (
     ("X", "Code listings"),
     ("K", "Science blocks"),
     ("H", "Safety"),
+    ("T", "Organisms"),
+    ("M", "Molecules"),
+    ("Q", "Measured numbers"),
 )
 
 RULES = (
@@ -206,11 +209,49 @@ RULES = (
     Rule("K007", PLANNED, "A model lists its assumptions, and a section tests it"),
     Rule("K008", PLANNED, "The test of each simulation passes"),
     Rule("K009", PLANNED, "An experiment names its data source when the reader uses the data"),
-    Rule("H001", FAULT, "A home lab has a `::: safety` block, and a safety block has text"),
+    Rule("K010", "fault, warning", "A principle has a `scope=`, and its `evidence=` names an evidence block or a data "
+         "lab that exists (fault); a principle with no `evidence=` is a warning"),
+    Rule("K011", "fault, warning", "A mechanism has steps with the numbers 1, 2, 3 in order and a figure strip with "
+         "one panel for each step (fault); a strip whose program has no `PANELS =` line is a warning"),
+    Rule("K012", FAULT, "An evidence block has its six parts in order, with a control (or an observation with the "
+         "reason that no control was possible), and cites its source"),
+    Rule("K013", FAULT, "An organism card names a species of `organisms.yaml`, and its `fig=` names a figure"),
+    Rule("K014", FAULT, "A case cites a source, and in a health volume it says that it is not medical advice"),
+    Rule("K015", WARNING, "A field activity says how the reader leaves the place as it was"),
+    Rule("K016", FAULT, "A tree has a Newick file in `data/<code>/<name>/extract/`, a source, and support values or "
+         "the words that say that there are none"),
+    Rule("K017", FAULT, "A comparison has two or more things in its first row, and a text in each cell"),
+    Rule("H001", FAULT, "A home lab and a field activity have a `::: safety` block, and a safety block has text"),
     Rule("H002", FAULT, "In an elementary or a middle volume, an activity or a home lab with heat, a sharp tool, small "
          "parts, or water and electricity has `adult=true` (With an adult)"),
     Rule("H003", FAULT, "An activity or a home lab uses nothing from the never list of section 41.6 of "
          "`docs/plan/41-experiments.md` (mains, high voltage, strong acids, pressure vessels and others)"),
+
+    Rule("T001", "fault, warning", "Each entry of `organisms.yaml` has an id, a scientific name, a number of the "
+         "taxonomy (or a note that says why it has none) and only fields that bhb knows, and no two entries are one "
+         "species (fault); the entries are in the order of their ids (warning)"),
+    Rule("T002", FAULT, "The `taxid` of each species is in the pinned extract `data/pins/taxonomy.tsv`, with the same "
+         "name there or with that name in `other_names`"),
+    Rule("T003", FAULT, "Each species in italics in the text is in `organisms.yaml`, and a short form names one "
+         "species"),
+    Rule("T004", FAULT, "The scientific name of a species is in italics in the text"),
+    Rule("T005", WARNING, "A chapter names a species with the name of `organisms.yaml` before it uses an older name"),
+    Rule("M001", "fault, warning", "Each entry of `molecules.yaml` has an id, a kind, a name, a hint and the "
+         "identifiers of its kind, a gene or a protein has a species of `organisms.yaml`, and no two entries have one "
+         "identifier (fault); the entries of a kind are in the order of their ids (warning)"),
+    Rule("M002", FAULT, "Each gene symbol of `molecules.yaml` is in the style of its species, as TP53 in people and "
+         "Trp53 in mice"),
+    Rule("M003", FAULT, "The UniProt accession, the HGNC number and the PubChem number of each molecule are in the "
+         "pinned extracts of `data/pins/`, and agree with its gene, species, length, name and formula"),
+    Rule("M004", FAULT, "Each gene symbol in italics in the text is in `molecules.yaml`, with the same capital "
+         "letters"),
+    Rule("M005", FAULT, "A protein and a small molecule are upright in the text"),
+    Rule("Q001", "fault, warning", "Each entry of `numbers.yaml` has a value or a range, a unit, a method, a year "
+         "and a grade that bhb can read (fault), and a range and a condition (warning)"),
+    Rule("Q002", FAULT, "Each number of `numbers.yaml` has a source in refs/, and a species of `organisms.yaml` or a "
+         "condition that says what was measured"),
+    Rule("Q003", FAULT, "Each `\\num{id}` names an entry of `numbers.yaml`, with no option, `range` or `full`, and "
+         "stands in mathematics only when the entry has a value"),
 )
 
 DOC = "docs/quality.md"

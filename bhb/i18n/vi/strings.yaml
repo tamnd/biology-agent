@@ -47,6 +47,43 @@ kit.maker: Bộ vi điều khiển
 kit.optics: Bộ quang học
 kit.extras: Bộ bổ sung đại học
 sim.program: "Chương trình: {path}"
+# dòng dưới tiêu đề của một bài thực hành và một hoạt động khảo sát thực địa
+lab.hazard: "Mức nguy hiểm {number}"
+lab.minutes: "{n, plural, other {# phút}}"
+lab.days: "{n, plural, other {# ngày}}"
+lab.replicates: "{n, plural, other {# lần lặp lại}}"
+lab.control: "Đối chứng: {text}"
+season.spring: Mùa xuân
+season.summer: Mùa hè
+season.autumn: Mùa thu
+season.winter: Mùa đông
+people.self: Đo trên chính mình
+people.others: Làm với người khác
+# các khối của sinh học (bhb/evidence.py): sáu phần của khối bằng chứng, và những từ mà một phép kiểm tra tìm trong bài
+kind.principle: Nguyên lý
+kind.mechanism: Cơ chế
+kind.evidence: Bằng chứng
+kind.organism: Sinh vật
+kind.case: Trường hợp
+kind.field: Khảo sát thực địa
+kind.tree: Cây phát sinh chủng loại
+kind.compare: So sánh
+principle.scope: "Phạm vi: {scope}"
+principle.evidence: "Bằng chứng: {refs}"
+evidence.question: Câu hỏi
+evidence.method: Phương pháp
+evidence.control: Đối chứng
+evidence.observation: Quan sát
+evidence.result: Kết quả
+evidence.rules_out: Loại trừ
+evidence.open: Còn bỏ ngỏ
+organism.taxonomy: "Mã NCBI Taxonomy {number}"
+case.not_advice: không phải là lời khuyên y tế
+case.note: Câu chuyện này giải thích một căn bệnh. Đây không phải là lời khuyên y tế.
+field.leave: để nguyên, giữ nguyên, trả lại, như cũ, như ban đầu, như lúc đầu
+tree.file: "Tệp cây: {path}"
+tree.support: độ hỗ trợ
+compare.unknown: chưa biết
 
 note.parents: Dành cho cha mẹ
 note.teachers: Dành cho giáo viên
@@ -58,8 +95,21 @@ ref.number: "{word} {number}"
 ref.unnumbered: "{word} trong Mục {section}"
 ref.open: "{word} ({name})"
 
+num.range: "{low} đến {high}"
+num.full: "{value} ({range})"
+num.per: "mỗi {unit}"
+num.unit.cell: "{n, plural, other {tế bào}}"
+num.unit.gene: "{n, plural, other {gen}}"
+num.unit.nucleotide: "{n, plural, other {nucleotide}}"
+num.unit.generation: "{n, plural, other {thế hệ}}"
+num.unit.day: "{n, plural, other {ngày}}"
+num.grade.measured: số đo
+num.grade.estimated: số ước lượng
+num.grade.rule_of_thumb: quy tắc nhớ nhanh
+
 cite.two: "{first} và {second}"
 cite.many: "{first} và cs."
+cite.others: "{first} và cộng sự"
 cite.ordinal: "{number}{suffix, select, other {}}"
 cite.edition: "Ấn bản thứ {ordinal}."
 cite.thesis: "Luận án tiến sĩ, {school}."

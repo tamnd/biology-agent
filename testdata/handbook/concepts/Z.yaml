@@ -24,3 +24,19 @@
   forms: {en: [gnomons]}
   home: Z0/02-odd-sums/02-adding-odd-numbers
   requires: [square-number, odd-number]
+- id: base-pair
+  term: {en: base pair, vi: cặp base}
+  forms: {en: [base pairs]}
+  home: Z0/03-two-strands/01-one-helix-becomes-two
+- id: dna-replication
+  term: {en: DNA replication, vi: tái bản DNA}
+  home: Z0/03-two-strands/01-one-helix-becomes-two
+  requires: [base-pair]
+- id: chromosome
+  term: {en: chromosome, vi: nhiễm sắc thể}
+  forms: {en: [chromosomes]}
+  home: Z0/04-chromosomes-in-pairs/01-two-of-each
+- id: common-ancestor
+  term: {en: common ancestor, vi: tổ tiên chung}
+  forms: {en: [common ancestors]}
+  home: Z0/04-chromosomes-in-pairs/02-relatives

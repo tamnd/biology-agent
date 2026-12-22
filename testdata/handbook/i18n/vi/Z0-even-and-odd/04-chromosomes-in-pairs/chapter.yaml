@@ -1,0 +1,10 @@
+title: Nhiễm sắc thể đi thành cặp
+budget: 10
+concepts: [chromosome, common-ancestor]
+figures: [z0-great-apes, z0-divisions]
+data: [great-apes]
+sources: [perelman2011, hillier2005, rogaev2009, clark2018]
+source: content/Z0-even-and-odd/04-chromosomes-in-pairs/chapter.yaml
+source_hash: c054cd01
+translator: the tests of bhb
+reviewed_by: ""

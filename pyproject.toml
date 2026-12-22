@@ -1,6 +1,6 @@
 [project]
 name = "bhb"
-version = "0.1.0"
+version = "0.2.0"
 description = "The builder of Biology 3.0: checks the source of the handbook and writes its volumes as PDF and EPUB"
 readme = "README.md"
 requires-python = ">=3.14"
@@ -17,10 +17,10 @@ chem = ["rdkit>=2026.9"]
 bhb = "bhb.__main__:main"
 
 [dependency-groups]
-dev = ["pytest>=9.2", "rdkit>=2026.9", "ruff>=0.17"]
+dev = ["pytest>=9.2", "rdkit>=2026.9", "ruff>=0.17.8"]
 
 [build-system]
-requires = ["hatchling>=1.27"]
+requires = ["hatchling>=1.33.0"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]

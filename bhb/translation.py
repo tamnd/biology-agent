@@ -52,12 +52,13 @@ from . import content, languages
 from .concepts import norm
 from .diag import Diags
 from .index import _BOLD, mask
+from .numbers import NUM
 from .refs import CITE
 
 META = ("source", "source_hash", "translator", "reviewed_by")
 _SPEC_TEXT = ("title",)          # the attributes of a block that are reader text
-_BLOCK_TEXT = ("title", "alt")   # the attributes of a block opening that a translation changes: the alt text of a
-#                                  figure is in the language of the page
+_BLOCK_TEXT = ("title", "alt", "scope", "control", "tried")   # the attributes of a block opening that a translation
+#                    changes: the alt text of a figure, the scope of a principle and the control of a lab are words
 _YAML_TEXT = ("title", "description")    # the keys of a volume.yaml that are reader text; a translation may have a
 #                                          description when English has none
 _TEXT = re.compile(r"\\(?:text|textrm|textit|textbf|textsf|texttt|mbox|intertext)\s*\{(?:[^{}]|\{[^{}]*\})*\}")
@@ -152,6 +153,7 @@ def _refs(ln: str) -> list[str]:
     for m in CITE.finditer(ln):
         out += [f"cite {m[1]}"] + [f"cite {k}" for k in re.findall(r"@([A-Za-z][A-Za-z0-9_+-]*)", m[2] or "")]
     out += [f"[[{m[1]}{m[2] or ''}]]" for m in _CONCEPT.finditer(ln)]
+    out += [m[0] for m in NUM.finditer(ln)]
     return out
 
 

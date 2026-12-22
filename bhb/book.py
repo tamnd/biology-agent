@@ -17,7 +17,18 @@ import json
 import os
 import re
 
-from . import concepts, constants, content, index, notation, quantities, solutions
+from . import (
+    concepts,
+    constants,
+    content,
+    index,
+    molecules,
+    notation,
+    numbers,
+    organisms,
+    quantities,
+    solutions,
+)
 from .content import Chapter, File, Volume
 from .diag import Diags
 from .md import Converter, State
@@ -77,6 +88,9 @@ class Book:
                          diags=self.diags, concepts=self.concepts,
                          allowed=concepts.closure(self.volumes, v.code), codes=self.codes,
                          drafts={x.code for x in self.volumes if x.draft})
+        conv.organisms = organisms.load(self.root)
+        conv.molecules = molecules.load(self.root)
+        conv.numbers = numbers.load(self.root)
         if self.lang is not None:
             conv.fig_variant = "." + self.lang.folder
         conv.macros = {s.macro[1:] for s in self.notation.symbols if s.defines}
@@ -153,9 +167,15 @@ class Book:
         return got[0] if got else {}
 
     def units(self, md: str, v: Volume) -> str:
-        """Each \\const{} and \\qty{}{} of the Markdown of `v` as LaTeX, with the digits of its level and the decimal
-        mark of its language (constants.py)."""
+        """Each \\num{}, \\const{} and \\qty{}{} of the Markdown of `v` as LaTeX, with the digits of its level and the
+        decimal mark of its language (numbers.py, constants.py)."""
+        md = numbers.expand(md, numbers.load(self.root), self, v.lang)
         return constants.expand(md, self.const_table, v.level, v.lang)
+
+    def formula(self, tex: str) -> str:
+        """A formula for the units check and the check of the examples: with the macros of the registry, and each
+        \\num{} as its \\qty{}{}."""
+        return numbers.as_qty(self.notation.expand(tex), numbers.load(self.root))
 
     def _chapter(self, v: Volume, ch: Chapter, conv: Converter) -> str:
         n = str(ch.num)

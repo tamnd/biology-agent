@@ -2,9 +2,11 @@ code: Z0
 slug: even-and-odd
 title: Even and Odd
 level: middle
-budget: 30
+budget: 50
 prerequisites: []
 lean_lib: Z0
 chapters:
   - 01-parity
   - 02-odd-sums
+  - 03-two-strands
+  - 04-chromosomes-in-pairs

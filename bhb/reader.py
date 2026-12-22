@@ -23,6 +23,7 @@ The pages, under <out>/ (default <site>/site/read/):
     <code>/cover.svg                 the picture of the cover (bhb/cover.py); the page sets the type over it
     covers-<hash>.css                the cloth colour of each shelf, for the covers and the shelf of the home page
                                      (all the volumes of the series), and one for the pages of each volume
+    blocks-<hash>.css                the look of the biology blocks (web/blocks.css), in the colours of the site
     build.js                         puts the commit and the date of the build (from /version.json) in the footer
     volumes.json                     for the home page: each volume, its URL, cover and written chapters, and the
                                      volumes of the series not started yet ("next")
@@ -1174,6 +1175,10 @@ def run(book, out: str, layout: str = "", volumes: str = "all", prefix: str = "/
     css = codestyle.web_css_name()   # the style of the code listings, from bhb/codestyle.py
     with open(os.path.join(out, css), "w", encoding="utf-8") as f:
         f.write(codestyle.web_css())
+    looks = open(asset("web", "blocks.css"), encoding="utf-8").read()     # the look of the biology blocks
+    blocks_css = f"blocks-{hashlib.sha256(looks.encode()).hexdigest()[:8]}.css"
+    with open(os.path.join(out, blocks_css), "w", encoding="utf-8") as f:
+        f.write(looks)
     with open(os.path.join(out, BUILD_JS), "w", encoding="utf-8") as f:
         f.write(BUILD_SCRIPT)
     with open(os.path.join(out, NAV_JS), "w", encoding="utf-8") as f:
@@ -1195,6 +1200,7 @@ def run(book, out: str, layout: str = "", volumes: str = "all", prefix: str = "/
 
     def css_link(code: str) -> str:
         return (f'<link rel="stylesheet" href="{prefix}{css}">\n'
+                f'<link rel="stylesheet" href="{prefix}{blocks_css}">\n'
                 f'<link rel="stylesheet" href="{prefix}{shelf_file([code]) if code else shelf_name}">\n'
                 f'<script src="{prefix}{BUILD_JS}" defer></script>\n'
                 f'<script src="{prefix}{NAV_JS}" defer></script>\n')

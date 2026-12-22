@@ -1,0 +1,9 @@
+title: Hai mạch, hai bản sao
+budget: 10
+concepts: [base-pair, dna-replication]
+figures: [z0-rod-cell, z0-copy-strip, z0-density-bands]
+sources: [meselson1958, blattner1997, milo2015, clark2018]
+source: content/Z0-even-and-odd/03-two-strands/chapter.yaml
+source_hash: dd932d22
+translator: the tests of bhb
+reviewed_by: ""

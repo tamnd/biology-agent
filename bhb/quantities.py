@@ -485,7 +485,7 @@ def check_volume(book, v: Volume, diags: Diags, qs: Quantities | None = None) ->
     if qs is None or natural(book.root, v):
         return
     vols = closure(book.volumes, v.code)
-    expand = book.notation.expand
+    expand = book.formula
     for f in v.files:
         if not f.rel.endswith(".md"):
             continue
@@ -539,7 +539,7 @@ class _Uses(Scope):
 def used(book, v: Volume, qs: Quantities) -> list[tuple[object, list[Entry]]]:
     """The chapters of `v` with the entries of quantities.yaml that each one brings in."""
     vols = closure(book.volumes, v.code)
-    expand = book.notation.expand
+    expand = book.formula
     order = {(e.key, e.home): k for k, e in enumerate(qs.entries)}
     seen: set[tuple[str, str]] = set()
     out = []
