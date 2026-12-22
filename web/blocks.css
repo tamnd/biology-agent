@@ -1,0 +1,40 @@
+/* Biology 3.0: the biology blocks in the web reader. `bhb site pages` (bhb/reader.py) writes this sheet next to the
+   pages as blocks-<hash>.css, after the sheets of the site. It follows the blocks of css/read.css of the site: a
+   main claim is a tinted panel with a rule, a thing to do is framed with a thick top edge. Each colour is a variable
+   of the site, so the dark theme follows. */
+
+/* the head of each framed block, and the line under it */
+.box.mechanism > p:first-child .box-title, .box.evidence > p:first-child .box-title, .box.organism > p:first-child .box-title,
+.box.case > p:first-child .box-title, .box.field > p:first-child .box-title, .box.tree > p:first-child .box-title,
+.box.compare > p:first-child .box-title { font-style: normal; font-weight: 700; color: var(--accent); }
+.box.organism .boxmeta em { color: var(--ink); }
+
+/* a principle: a tinted panel with a thick rule, and its scope under it */
+.stmt.principle { padding: .75rem 1rem; background: var(--accent-soft); border-left: 5px solid var(--accent); border-radius: 0 4px 4px 0; }
+.stmt.principle .head { color: var(--accent); }
+
+/* a mechanism: its steps have the numbers of the panels of its strip */
+.box.mechanism { padding: .8rem 1rem; border: 1px solid var(--rule); border-radius: 4px; }
+.box.mechanism ol { list-style: none; margin: .5rem 0 1rem; padding: 0; counter-reset: step; }
+.box.mechanism ol > li { counter-increment: step; position: relative; margin: 0 0 .55rem; padding-left: 2.2rem; }
+.box.mechanism ol > li::before { content: counter(step); position: absolute; left: 0; top: .12em; width: 1.5rem; height: 1.5rem; border: 1px solid var(--accent); border-radius: 50%; color: var(--accent); font-size: .85rem; font-weight: 700; line-height: 1.45rem; text-align: center; font-variant-numeric: lining-nums; }
+
+/* evidence: six short parts, each with its name */
+.box.evidence { padding: .15rem 0 .15rem 1rem; border-left: 3px double var(--accent); }
+.box.evidence > p { margin-bottom: .5rem; }
+.evpart { margin-right: .2em; font-weight: 700; color: var(--ink-2); }
+
+/* the card of a species */
+.box.organism { padding: .8rem 1rem; background: var(--accent-soft); border: 1px solid var(--rule); border-radius: 4px; }
+
+/* a case is a story: a grey rule, as an experiment of history */
+.box.case { padding: .15rem 0 .15rem 1rem; border-left: 3px solid var(--ink-3); }
+
+/* a field activity is framed as a lab, and a tree with a thin top edge */
+.box.field { padding: .8rem 1rem; border: 1px solid var(--rule); border-top: 3px solid var(--accent); border-radius: 4px; }
+.box.tree { padding: .8rem 1rem; border: 1px solid var(--rule); border-top: 3px double var(--accent); border-radius: 4px; }
+
+/* a comparison: a table between two rules */
+.box.compare { padding: .7rem 0; border-top: 2px solid var(--accent); border-bottom: 1px solid var(--accent); }
+.box.compare table { margin-bottom: 1rem; }
+.box.compare tbody td:first-child { color: var(--ink-2); font-weight: 700; }

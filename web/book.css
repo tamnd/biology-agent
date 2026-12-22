@@ -131,6 +131,29 @@ div.box.misconception div.boxtitle { color: #8A3F06; border-color: #E2B98A; back
 div.box.state { background: #F5F7F9; border-color: #B4BECB; }
 div.box.state div.boxtitle { color: #475569; border-color: #B4BECB; background: #F5F7F9; }
 span.boxmeta { font-family: sans-serif; font-size: 0.8em; color: #6B7280; }
+/* the biology blocks: a principle is a tinted panel with a rule; a comparison is a table between two rules; the others
+   are boxes */
+div.stmt.principle { background: #F2F5FD; border-left: 4px solid #2B59C3; padding: 0.5em 0.9em; }
+div.stmt.principle span.boxmeta { display: block; margin-top: 0.3em; }
+div.box.mechanism { background: #F5F7FD; border-color: #9FB3E4; }
+div.box.mechanism div.boxtitle { color: #20448f; border-color: #9FB3E4; background: #F5F7FD; }
+div.box.evidence { background: #F0F7FB; border-color: #8CBFDB; }
+div.box.evidence div.boxtitle { color: #075985; border-color: #8CBFDB; background: #F0F7FB; }
+div.box.organism { background: #F5F9EE; border-color: #B3CB8C; }
+div.box.organism div.boxtitle { color: #3F6212; border-color: #B3CB8C; background: #F5F9EE; }
+div.box.case { background: #FCF3F7; border-color: #DDA3BD; }
+div.box.case div.boxtitle { color: #831843; border-color: #DDA3BD; background: #FCF3F7; }
+div.box.field { background: #F0F8F7; border-color: #8CC5BE; }
+div.box.field div.boxtitle { color: #0F766E; border-color: #8CC5BE; background: #F0F8F7; }
+div.box.tree { background: #F8F5F0; border-color: #C4B196; }
+div.box.tree div.boxtitle { color: #5A4220; border-color: #C4B196; background: #F8F5F0; }
+div.box.mechanism ol { padding-left: 1.6em; margin: 0.4em 0; }
+div.box.mechanism li { margin: 0.35em 0; }
+span.evpart { font-family: sans-serif; font-weight: bold; font-size: 0.9em; color: #075985; }
+div.box.compare { background: none; border: none; border-top: 2px solid #6F8FD8; border-bottom: 1px solid #6F8FD8; border-radius: 0; padding: 0.5em 0; }
+div.box.compare div.boxtitle { display: block; margin: 0 0 0.3em; border: none; padding: 0; font-size: 0.95em; letter-spacing: 0; text-transform: none; }
+div.box.compare table { width: 100%; }
+div.box.compare td:first-child { font-weight: bold; }
 div.bhbrefs p { text-indent: -1.5em; padding-left: 1.5em; margin: 0.25em 0; font-size: 0.92em; text-align: left; }
 /* the Node line and the Lean line under a statement */
 span.node { display: block; font-family: sans-serif; font-size: 0.8em; color: #6B7280; margin: 0.2em 0 0.6em; text-indent: 0; }

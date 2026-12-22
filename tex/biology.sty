@@ -268,6 +268,36 @@
 \bhbnewbox{bhbstate}{bhbslate!40}{bhbslate!4!white}{bhbslate!90!black}
 % the line under the title of a box: the kind and the kit of a lab, the program of a simulation
 \newcommand\bhbboxmeta[1]{\par{\sffamily\footnotesize\color{bhbmuted}#1}\par}
+% the biology blocks. A principle is a statement with a rule, as a law, on a light tint. A mechanism, an evidence block,
+% an organism card, a case, a field activity and a tree are boxes; a field activity has the colour of a lab.
+\newtcolorbox{bhbprinciplebox}{enhanced,breakable,colback=bhbaccent!5!white,colframe=white,boxrule=0pt,arc=0pt,
+  left=10pt,right=9pt,top=6pt,bottom=5pt,borderline west={2.4pt}{0pt}{bhbaccent},before skip=9pt plus 2pt,
+  after skip=11pt plus 2pt}
+\newenvironment{bhbprinciple}{\begin{bhbprinciplebox}\setlength{\parindent}{0pt}\setlength{\parskip}{3pt}}%
+  {\end{bhbprinciplebox}\aftergroup\bhbnoindentnext}
+\definecolor{bhbocean}{HTML}{0369A1}
+\definecolor{bhbleaf}{HTML}{4D7C0F}
+\definecolor{bhbplum}{HTML}{9D174D}
+\definecolor{bhbbark}{HTML}{6B4F2A}
+\bhbnewbox{bhbmechanism@}{bhbaccent!45}{bhbaccent!3!white}{bhbaccentdark}
+\bhbnewbox{bhbevidence}{bhbocean!45}{bhbocean!4!white}{bhbocean!85!black}
+\bhbnewbox{bhborganism}{bhbleaf!50}{bhbleaf!5!white}{bhbleaf!85!black}
+\bhbnewbox{bhbcase}{bhbplum!35}{bhbplum!3!white}{bhbplum!85!black}
+\bhbnewbox{bhbfield}{bhbteal!45}{bhbteal!4!white}{bhbteal!85!black}
+\bhbnewbox{bhbtree}{bhbbark!45}{bhbbark!4!white}{bhbbark!90!black}
+% the steps of a mechanism have their numbers in the colour of the box, as the panels of its strip
+\newenvironment{bhbmechanism}[1]{\begin{bhbmechanism@}{#1}%
+  \setlist[enumerate,1]{label={\sffamily\bfseries\color{bhbaccentdark}\arabic*},itemsep=3pt,topsep=3pt,parsep=1pt,
+    leftmargin=1.6em,labelsep=0.7em}}{\end{bhbmechanism@}\aftergroup\bhbnoindentnext}
+% *Question.*, *Method.* and the other parts of an evidence block
+\newcommand\bhbevpart[1]{{\upshape\sffamily\bfseries\small\color{bhbocean!85!black}#1}}
+% A comparison is no box, because a table that breaks over pages (longtable) cannot stand in one: its title stands
+% between two rules in the accent colour, over the table and its figure.
+\newenvironment{bhbcompare}[1]{\par\needspace{8\baselineskip}\addvspace{12pt plus 2pt}%
+  \setlength{\parindent}{0pt}\setlength{\parskip}{4pt plus 1pt}\setlength{\LTpre}{2pt}\setlength{\LTpost}{4pt}%
+  {\color{bhbaccent!70}\hrule height 1.6pt}\nobreak\vskip 5pt
+  {\sffamily\bfseries\color{bhbaccentdark}#1\par}\nobreak\vskip 1pt}%
+  {\par\nobreak\vskip 3pt{\color{bhbaccent!70}\hrule height 0.6pt}\addvspace{12pt plus 2pt}\aftergroup\bhbnoindentnext}
 
 % ------------------------------------------------------------------ figures
 % \bhbfig[width]{file}{number}{caption}{label}: a figure in the flow of the text (not a float), with its number set by

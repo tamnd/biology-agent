@@ -56,8 +56,8 @@ from .refs import CITE
 
 META = ("source", "source_hash", "translator", "reviewed_by")
 _SPEC_TEXT = ("title",)          # the attributes of a block that are reader text
-_BLOCK_TEXT = ("title", "alt")   # the attributes of a block opening that a translation changes: the alt text of a
-#                                  figure is in the language of the page
+_BLOCK_TEXT = ("title", "alt", "scope", "control", "tried")   # the attributes of a block opening that a translation
+#                    changes: the alt text of a figure, the scope of a principle and the control of a lab are words
 _YAML_TEXT = ("title", "description")    # the keys of a volume.yaml that are reader text; a translation may have a
 #                                          description when English has none
 _TEXT = re.compile(r"\\(?:text|textrm|textit|textbf|textsf|texttt|mbox|intertext)\s*\{(?:[^{}]|\{[^{}]*\})*\}")

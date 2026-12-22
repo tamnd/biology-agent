@@ -30,6 +30,9 @@ This module has the words of the attributes and the checks that need the whole v
   `interactive=<name>` on a figure or a simulation names a moving figure of the registry
   (site/figures/<name>/ in bhb, or interactive/<name>/ of the handbook). md.py checks it where it reads the block,
   and check.py checks the folders of interactive/ (bhb/interactive.py).
+
+The biology blocks (principle, mechanism, evidence, organism, case, field, tree and compare) give a record of the
+same form. Their checks are in evidence.py.
 """
 
 from __future__ import annotations
@@ -42,7 +45,8 @@ from dataclasses import dataclass, field
 from .diag import Diags
 
 SCIENCE = ("law", "model", "derivation", "estimate", "experiment", "lab", "safety", "simulation", "misconception",
-           "state")
+           "state", "principle", "mechanism", "evidence", "organism", "case", "field", "tree", "compare")
+WITH_SAFETY = ("lab", "field")      # the kinds that hold a safety block
 LAB_KINDS = ("activity", "home", "data", "reproduction")
 KITS = ("kitchen", "phone", "maker", "optics", "extras")
 YES = ("true", "yes")
@@ -68,6 +72,12 @@ class Block:
     src: list[str] = field(default_factory=list)   # the source lines of its body, not those of the inner blocks
     lang: str = "en"                                # the language of its text
     inner: list[Block] = field(default_factory=list)   # the science blocks in it, as the safety block of a lab
+    figures: list[str] = field(default_factory=list)   # the programs of the figures in it
+
+
+def listed(value: str) -> list[str]:
+    """The names in an attribute that may hold more than one, with commas: evidence=ev:a,lab:b."""
+    return [x.strip() for x in value.split(",") if x.strip()]
 
 
 def moving_figures(root: str | None = None) -> set[str]:
@@ -88,7 +98,7 @@ def check_volume(book, v, conv, diags: Diags):
     for b in conv.blocks:
         what = f"the {b.kind} {b.label}" if b.label else f"a {b.kind} with no label"
         if b.kind == "law":
-            ev = [x.strip() for x in b.attrs.get("evidence", "").split(",") if x.strip()]
+            ev = listed(b.attrs.get("evidence", ""))
             if not ev:
                 diags.warn(b.path, b.line, 1, "K001", f"{what} names no evidence",
                            "add {evidence=xp:...} or {evidence=lab:...}: the experiment or the lab that tests it")
