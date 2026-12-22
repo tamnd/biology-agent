@@ -11,19 +11,19 @@ S10|The Variety of Life|middle|6,7|240|S8,S9||
 S11|The Human Body|middle|7,8|260|S9||
 S12|Plants at Work|middle|7|220|S9||
 S13|Reproduction and Heredity|middle|7,8|230|S9|S13|
-S14|Ecosystems|middle|7,8|240|S10,S12||
+S14|Ecosystems|middle|7,8|240|S10,S12|S13|
 S15|Evolution at School|middle|8|220|S10,S13||
 S16|The Chemistry of Life|high|9,10|300|S12|S15|physics3:S9
 S17|Cells and Energy|high|10|320|S16||
-S18|Genes and Inheritance|high|10,11|320|S13,S17|S13|
+S18|Genes and Inheritance|high|10,11|320|S13,S17,S25|S13|
 S19|DNA, Proteins and Biotechnology|high|11,12|320|S18||
 S20|How Plants Live|high|11|280|S17||
 S21|How Bodies Work|high|11|360|S11,S17||
-S22|Microbes, Immunity and Disease|high|11|280|S21||
-S23|Evolution and the Tree of Life|high|12|300|S15,S18||
-S24|Ecology and Conservation|high|12|300|S14,S16|S18|
+S22|Microbes, Immunity and Disease|high|11|280|S19,S21||
+S23|Evolution and the Tree of Life|high|12|300|S15,S19||
+S24|Ecology and Conservation|high|12|300|S14,S17|S18|
 S25|Biology Experiments and Data|high|10,11,12|280|S16|S22|
-S26|Olympiad Biology: Cells, Genes and Physiology|high|11,12|420|S19,S20,S22,S25||
+S26|Olympiad Biology: Cells, Genes and Physiology|high|11,12|420|S20,S22||
 S27|Olympiad Biology: Organisms, Evolution and Ecology|high|11,12|400|S23,S24,S26||
 F1|Biology by the Numbers|undergraduate|1|300|C1||physics3:F1
 F2|Chemistry for Biology|undergraduate|1|460|S16|S18|
@@ -36,7 +36,7 @@ F8|Physical Chemistry for Biology|undergraduate|3|400|M1,F5||physics3:T1
 F9|History of Biology|undergraduate|2|340|E1||
 F10|Philosophy of Biology|undergraduate|3|320|F9||
 F11|Bioethics and Biosafety|undergraduate|2|320|G1||
-F12|Everyday Biology|undergraduate|1|320|C1||
+F12|Everyday Biology|undergraduate|1|320|||
 F13|Microscopy and Imaging|graduate||420|F7,F8||physics3:E3
 F14|Statistical Modelling for Biology|graduate||450|F5,F6|P2|
 F15|Machine Learning for Biology|graduate||430|F14|C12|
@@ -222,15 +222,15 @@ L2|Populations and Communities|undergraduate|3|430|L1,F5||
 L3|Conservation Biology|undergraduate|3|400|L1||
 L4|Marine and Freshwater Biology|undergraduate|3|430|L1,A1||
 L5|Field Biology|undergraduate|1|340|A1||
-L6|Ecosystems and Biogeochemistry|graduate||430|L2,F2||
+L6|Ecosystems and Biogeochemistry|graduate||430|L2,F2,P1||
 L7|Theoretical Ecology|graduate||430|L2|N10|
 L8|Biogeography and Macroecology|graduate||400|L2,E3||
 L9|Quantitative Field Ecology|graduate||410|L2,L5,F14||
 L10|Disease Ecology|graduate||380|L2,H9||
-L11|Soils, Forests and Farms|graduate||400|L6,P1||
-L12|Global Change Biology|research||390|L6,L9||
+L11|Soils, Forests and Farms|graduate||400|L6||
+L12|Global Change Biology|research||390|L6,L9||physics3:B6
 L13|The Biodiversity Crisis|research||380|L3,L8,L9||
-L14|The Ocean Biosphere|research||380|L4,L6,B5||
+L14|The Ocean Biosphere|research||380|L4,L6,B5||physics3:B6
 L15|Stability, Food Webs and Tipping Points|research||370|L7||
 L16|Movement Ecology|research||350|L9,N9||
 L17|Rainforests and Coral Reefs|research||380|L4,L6,L8||

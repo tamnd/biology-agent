@@ -159,7 +159,8 @@ def test_no_fixed_word_outside_the_strings(handbook):
         with zipfile.ZipFile(os.path.join(d, "main.epub")) as z:
             texts += [z.read(n).decode("utf-8") for n in z.namelist() if n.endswith((".xhtml", ".opf", ".ncx"))]
         text = re.sub(r"<math.*?</math>|<[^>]+>|\\[A-Za-z]+|\{[^{}\s]*\}", " ", " ".join(texts), flags=re.S)
-        text = re.sub(r"\bbiology-(handbook|lean|agent|images)\b", " ", text)      # a repository name is no word
+        # a repository name and the identifier of the EPUB are no words of the text
+        text = re.sub(r"\burn:biology:|\bbiology-(handbook|lean|agent|images)\b", " ", text)
         words = set(re.findall(r"\b[A-Za-z]+\b", text))
         assert words & fixed == set(), v.code
         assert "Vöölûûméé" in texts[1] and "Îñdééx" in texts[0]

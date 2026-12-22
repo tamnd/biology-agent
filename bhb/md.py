@@ -1484,7 +1484,7 @@ class Converter:
             return ""
         if not blocks.SLUG.match(name):
             self.fault(i, "S004", f"interactive= names a moving figure in lower case with hyphens, not {name!r}",
-                       "as {interactive=orbit}")
+                       "as {interactive=growth}")
             return ""
         known = blocks.moving_figures(self.root)
         if name not in known:

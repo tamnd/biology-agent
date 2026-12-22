@@ -66,7 +66,7 @@ def test_the_shelf_map_has_the_260_volumes_of_the_15_shelves():
 
 
 def test_the_cells_of_the_shelf_map_use_all_the_sizes():
-    """More volumes give a larger disc, each of the five sizes is in the table, and a disc has the cloth of its shelf."""
+    """More volumes give a larger disc, each of the five sizes is there, and a disc has the cloth of its shelf."""
     g = gen()
     assert [g.bucket(n) for n in range(1, 13)] == sorted(g.bucket(n) for n in range(1, 13))
     assert set(re.findall(r'class="dot (d\d) shelf-[A-Z]"', g.shelf_map_table())) == {"d1", "d2", "d3", "d4", "d5"}

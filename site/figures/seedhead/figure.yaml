@@ -1,0 +1,36 @@
+# The seeds of a sunflower head: Figure 1 of the about page, with a slider for the angle. figure.js draws it.
+inputs:
+  - key: d
+    label:
+      en: "Change of the angle, in degrees"
+      vi: "Độ thay đổi của góc, tính bằng độ"
+    min: -2
+    max: 2
+    step: 0.1
+    start: 0
+readout:
+  - key: angle
+    label:
+      en: "Angle from seed to seed"
+      vi: "Góc giữa hai hạt liên tiếp"
+    unit: "°"
+    digits: 1
+  - key: gap
+    label:
+      en: "Shortest distance between two seeds"
+      vi: "Khoảng cách ngắn nhất giữa hai hạt"
+    unit: "<var>c</var>"
+    digits: 2
+say:
+  golden:
+    en: "This is the golden angle. No other angle on the slider keeps the seeds so far apart."
+    vi: "Đây là góc vàng. Không góc nào khác trên thanh trượt giữ các hạt xa nhau đến thế."
+  other:
+    en: "Some seeds come closer together than at the golden angle. At many angles they lie in rows with gaps between them."
+    vi: "Có những hạt nằm gần nhau hơn so với ở góc vàng. Ở nhiều góc, các hạt xếp thành hàng và giữa các hàng có khoảng trống."
+# Each check gives the inputs and the values that the model must give (to 1e-9, or the say key).
+checks:
+  - in: {d: 0}
+    out: {angle: 137.50776405003785, say: golden}
+  - in: {d: 1}
+    out: {angle: 138.50776405003785, say: other}

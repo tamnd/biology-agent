@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import math
 import os
+import re
 import shutil
 import subprocess
 
@@ -59,10 +61,10 @@ checks:
 def test_the_registry_has_the_figures_of_bhb_and_of_the_handbook():
     figs, faults = interactive.registry(ROOT)
     assert faults == []
-    assert {"orbit", "projectile", "gnomons"} <= set(figs)
-    assert figs["orbit"].inputs[0]["key"] == "k100" and figs["orbit"].inputs[0]["start"] == 120
+    assert {"seedhead", "growth", "gnomons"} <= set(figs)
+    assert figs["growth"].inputs[0]["key"] == "T" and figs["growth"].inputs[0]["start"] == 20
     assert figs["gnomons"].folder.endswith(os.path.join("interactive", "gnomons"))
-    assert interactive.names(ROOT) >= {"orbit", "projectile", "gnomons"}
+    assert interactive.names(ROOT) >= {"seedhead", "growth", "gnomons"}
     # the wheel ships the registry with the other tools of the site
     assert os.path.isfile(website.tool(os.path.join("figures", "figures.js")))
 
@@ -75,16 +77,16 @@ def test_a_bad_folder_is_a_fault(tmp_path):
     figure(top, "bad-label", GOOD.replace('"<var>x</var>"', '"<script>x</script>"'))
     figure(top, "wrong-name", GOOD, 'bhbFigure("other", {});\n')
     figure(top, "no-check", GOOD.split("checks:")[0])
-    figure(top, "orbit", GOOD.replace("a: 3", "a: 4"))
+    figure(top, "growth", GOOD.replace("a: 3", "a: 4"))
     figs, faults = interactive.registry(str(tmp_path))
     assert "good" in figs and not {"no-js", "bad-range", "bad-label", "wrong-name", "no-check"} & set(figs)
     text = "\n".join(faults)
     for want in ("no-js: figure.js is missing", "bad-range/figure.yaml: input 1 needs min < max",
                  "bad-label/figure.yaml: readout 1 label (en) may hold only", 'wrong-name/figure.js: it must call',
                  "no-check/figure.yaml: a moving figure needs at least one check",
-                 "interactive/orbit: bhb ships a moving figure of this name"):
+                 "interactive/growth: bhb ships a moving figure of this name"):
         assert want in text, want
-    assert figs["orbit"].folder.startswith(interactive.shipped())
+    assert figs["growth"].folder.startswith(interactive.shipped())
 
 
 @needs_node
@@ -110,46 +112,59 @@ def test_a_model_that_misses_a_check_is_a_fault(tmp_path):
     assert not any(x.startswith("good:") for x in out)
 
 
+def same_drawing(one: str, two: str):
+    """Two pictures have the same elements, classes and words, and each number agrees to one step of the last
+    decimal (the two languages may round a tie in different ways)."""
+    number = re.compile(r"-?\d+(?:\.\d+)?")
+    assert number.sub("#", one) == number.sub("#", two)
+    assert [float(x) for x in number.findall(one)] == pytest.approx(
+        [float(x) for x in number.findall(two)], abs=0.1001, rel=0)
+
+
 @needs_node
 def test_the_figures_draw_what_gen_py_draws():
-    """orbit and projectile of site/figures/ give the readout and the curves of site/gen.py, which draws the
-    pictures of the about page for the reader with JavaScript off."""
+    """seedhead and growth of site/figures/ give the numbers and the pictures of site/gen.py, which draws the still
+    figures of the about page: at the start values, and at each other place of the slider."""
     gen = module("gen_of_the_site", website.tool("gen.py"))
     figs, _ = interactive.registry(None)
     script = """
 const rt = require(process.argv[1]); require(process.argv[2]); require(process.argv[3]);
-const t = {num: (x, d) => rt.num(x, d, false), f2: rt.f2, lang: "en"};
-const out = {orbit: {}, projectile: {}};
-for (let k = 50; k <= 150; k += 5) {
-  const m = rt.figures.orbit.model({k100: k});
-  out.orbit[k] = [m.k, m.e, m.a, m.T, m.say, rt.figures.orbit.draw({k100: k}, m, t)];
+const out = {seedhead: {}, growth: {}};
+const draw = (name, v, m) => ["en", "vi"].map((lang) => rt.figures[name].draw(v, m,
+  {num: (x, d) => rt.num(x, d, lang === "vi"), f2: rt.f2, lang: lang}));
+for (let k = -20; k <= 20; k++) {
+  const v = {d: k / 10}, m = rt.figures.seedhead.model(v);
+  out.seedhead[k] = [m.angle, m.gap, m.say, draw("seedhead", v, m)];
 }
-for (let d = 5; d <= 85; d += 5) {
-  const m = rt.figures.projectile.model({deg: d});
-  out.projectile[d] = [m.R, m.H, m.t, m.alt, m.say, rt.figures.projectile.draw({deg: d}, m, t)];
+for (let T = 15; T <= 60; T += 5) {
+  const v = {T: T}, m = rt.figures.growth.model(v);
+  out.growth[T] = [m.T, m.half, m.end, m.say, draw("growth", v, m)];
 }
 process.stdout.write(JSON.stringify(out));
 """
     r = subprocess.run([NODE, "-e", script, os.path.join(interactive.shipped(), "figures.js"),
-                        figs["orbit"].script, figs["projectile"].script], capture_output=True, text=True, check=True)
+                        figs["seedhead"].script, figs["growth"].script], capture_output=True, text=True, check=True)
     js = json.loads(r.stdout)
-    for k100 in range(50, 155, 5):
-        k, e, a, T, say, svg = js["orbit"][str(k100)]
-        want = gen.orbit_state(k100)
-        if want[2] is None:
-            assert a is None and T is None and [k, e] == pytest.approx(list(want[:2]), abs=1e-12)
-        else:
-            assert [k, e, a, T] == pytest.approx(list(want), abs=1e-12)
-        assert f'd="{gen.orbit_path(k100 / 100)}"' in svg and gen.orbit_arrow(k100 / 100) in svg
-        assert gen.orbit_readout("en", k100).count(gen.ORBIT_SAY["en"][say]) == 2      # the text and data-say-
-    for deg in range(5, 90, 5):
-        r_, h, t, alt, say, svg = js["projectile"][str(deg)]
-        assert [r_, h, t] == pytest.approx(list(gen.projectile_state(deg)), abs=1e-12) and alt == 90 - deg
-        for line in gen.projectile_body(deg).split("\n"):
-            assert line in svg
-        assert say == ("best" if deg == 45 else "same")
-    # the controls of the registry are those of the about page
-    assert figs["orbit"].inputs[0]["start"] == gen.OK and figs["projectile"].inputs[0]["start"] == gen.PA
+    best = gen.seed_gap()
+    for k in range(-20, 21):
+        angle, gap, say, svgs = js["seedhead"][str(k)]
+        want = gen.GOLDEN + math.radians(k / 10)
+        assert [angle, gap] == pytest.approx([math.degrees(want), gen.seed_gap(want)], abs=1e-9)
+        assert say == ("golden" if k == 0 else "other") and (gap < best or k == 0)      # what the sentences say
+        for svg in svgs:
+            same_drawing(svg, gen.seedhead_body(want))
+    for minutes in range(15, 65, 5):
+        T, half, end, say, svgs = js["growth"][str(minutes)]
+        assert T == minutes and half == pytest.approx(gen.half_time(T / 60), abs=1e-9)
+        assert end * 1e6 == pytest.approx(gen.logistic(gen.GH, T / 60), rel=1e-9)
+        assert gen.logistic(half, T / 60) == pytest.approx(gen.GK / 2, rel=1e-9)
+        assert say == ("half" if half < gen.GH else "later")
+        for lang, svg in zip(gen.LANGS, svgs, strict=True):
+            same_drawing(svg, gen.growth_body(lang, T / 60))
+    # the sliders start at the still figures of the about page
+    assert figs["seedhead"].inputs[0]["start"] == 0 and gen.seedhead_body() in gen.seedhead_svg("vi")
+    assert figs["growth"].inputs[0]["start"] == pytest.approx(gen.GD * 60)
+    assert gen.growth_body("vi") in gen.growth_svg("vi")
 
 
 @needs_node
@@ -171,22 +186,22 @@ process.stdout.write(JSON.stringify(out));
 
 def test_the_controls_of_a_figure():
     figs, _ = interactive.registry(None)
-    page = ('<figure id="fig-a" class="fig" data-figure="projectile"><svg class="fig-img"></svg>\n'
-            '<figcaption>A ball.</figcaption></figure><figure data-figure="nothing"><figcaption>x</figcaption>'
+    page = ('<figure id="fig-a" class="fig" data-figure="seedhead"><svg class="fig-img"></svg>\n'
+            '<figcaption>A flower.</figcaption></figure><figure data-figure="nothing"><figcaption>x</figcaption>'
             "</figure>")
     faults: list[str] = []
     out, used = interactive.apply(page, figs, "vi", "Kéo thanh trượt.", "Đặt lại", faults)
-    assert used == ["projectile"] and faults == ["the moving figure nothing is not in the registry"]
-    assert '<label for="fig-a-1-deg">Góc ném, <var>θ</var></label>' in out
-    assert '<input id="fig-a-1-deg" type="range" data-key="deg" min="5" max="85" step="5" value="30">' in out
-    assert '<span class="ro-v" data-key="R" data-digits="1"></span> m</span>' in out
-    assert '<span class="ro-v" data-key="deg" data-digits="0"></span>°</span>' in out
-    assert 'data-say-same="Góc {alt}° cho cùng tầm xa."' in out
-    assert out.index('class="fig-help" hidden>Kéo thanh trượt. <button') < out.index("<figcaption>A ball.")
+    assert used == ["seedhead"] and faults == ["the moving figure nothing is not in the registry"]
+    assert '<label for="fig-a-1-d">Độ thay đổi của góc, tính bằng độ</label>' in out
+    assert '<input id="fig-a-1-d" type="range" data-key="d" min="-2" max="2" step="0.1" value="0">' in out
+    assert '<span class="ro-v" data-key="gap" data-digits="2"></span> <var>c</var></span>' in out
+    assert '<span class="ro-v" data-key="angle" data-digits="1"></span>°</span>' in out
+    assert 'data-say-golden="Đây là góc vàng. Không góc nào khác' in out
+    assert out.index('class="fig-help" hidden>Kéo thanh trượt. <button') < out.index("<figcaption>A flower.")
     head = interactive.head("/vi/read/", used)
     assert head.split("\n")[:3] == ['<link rel="stylesheet" href="/vi/read/figures/figures.css">',
                                     '<script src="/vi/read/figures/figures.js" defer></script>',
-                                    '<script src="/vi/read/figures/projectile.js" defer></script>']
+                                    '<script src="/vi/read/figures/seedhead.js" defer></script>']
     assert interactive.head("/read/", []) == ""
 
 
@@ -235,7 +250,7 @@ def test_the_reader_page_of_a_moving_figure(site):
     assert 'data-say-square="The {n} pieces fill a square of {n} by {n} dots."' in fig
     for f in ("figures.js", "figures.css", "gnomons.js"):
         assert (site / "figures" / f).is_file()
-    assert not (site / "figures" / "orbit.js").exists()         # only the figures of the pages
+    assert not (site / "figures" / "growth.js").exists()         # only the figures of the pages
     # a page with no moving figure loads none of these files
     assert "figures.js" not in (site / "z0" / "parity" / "index.html").read_text(encoding="utf-8")
     check_site = module("check_site", website.tool("check_site.py"))
@@ -264,16 +279,16 @@ def test_check_site_wants_the_scripts_of_a_moving_figure():
     from pathlib import Path
     check_site = module("check_site", website.tool("check_site.py"))
     body = ('<!doctype html><html lang="en"><head><title>t</title>{head}</head><body><main>'
-            '<figure data-figure="orbit"><figcaption>c</figcaption></figure></main></body></html>')
+            '<figure data-figure="growth"><figcaption>c</figcaption></figure></main></body></html>')
     bare = check_site.read_page(Path("a/index.html"), body.format(head=""), [])["faults"]
-    assert "the moving figure 'orbit' has no script figures/orbit.js" in bare
+    assert "the moving figure 'growth' has no script figures/growth.js" in bare
     assert "a page with a moving figure does not load figures/figures.js" in bare
     good = body.format(head='<script src="/figures/figures.js?v=1" defer></script>'
-                            '<script src="/figures/orbit.js?v=2" defer></script>')
+                            '<script src="/figures/growth.js?v=2" defer></script>')
     assert not [f for f in check_site.read_page(Path("a/index.html"), good, [])["faults"] if "moving" in f]
 
 
 def test_a_page_with_a_moving_figure_loads_whole_from_its_pack():
     pack = website.pack_module()
-    assert pack.MOVING.search(b'<figure id="fig-a" class="fig" data-figure="orbit">')
+    assert pack.MOVING.search(b'<figure id="fig-a" class="fig" data-figure="growth">')
     assert not pack.MOVING.search(b'<figure id="fig-a" class="fig">')

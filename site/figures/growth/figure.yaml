@@ -1,0 +1,40 @@
+# The growth of bacteria: Figure 2 of the about page, with a slider for the time T. figure.js draws it.
+inputs:
+  - key: T
+    label:
+      en: "Time for one division, <var>T</var>, in minutes"
+      vi: "Thời gian của một lần phân chia, <var>T</var>, tính bằng phút"
+    min: 15
+    max: 60
+    step: 5
+    start: 20
+readout:
+  - key: T
+    label: "<var>T</var>"
+    unit: {en: "min", vi: "phút"}
+    digits: 0
+  - key: half
+    label:
+      en: "Time to half a billion cells"
+      vi: "Thời gian để có nửa tỉ tế bào"
+    unit: {en: "h", vi: "giờ"}
+    digits: 1
+  - key: end
+    label:
+      en: "Cells after 6 hours, with a limit"
+      vi: "Số tế bào sau 6 giờ, có giới hạn"
+    unit: {en: "million", vi: "triệu"}
+    digits: 0
+say:
+  half:
+    en: "The growth is fastest at half a billion cells, half of the number that the food allows."
+    vi: "Sự sinh trưởng nhanh nhất khi có nửa tỉ tế bào, bằng một nửa số mà thức ăn cho phép."
+  later:
+    en: "The cells need more than 6 hours to reach half a billion, so the bend is outside the figure."
+    vi: "Các tế bào cần hơn 6 giờ để đạt nửa tỉ, nên chỗ đường cong đổi chiều nằm ngoài hình."
+# Each check gives the inputs and the values that the model must give (to 1e-9, or the say key).
+checks:
+  - in: {T: 20}
+    out: {half: 3.3214469559308, say: half}
+  - in: {T: 60}
+    out: {half: 9.9643408677924, end: 60.2069614299153, say: later}

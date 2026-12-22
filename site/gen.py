@@ -21,7 +21,9 @@ Parts (each NAME also has the Vietnamese part NAME-vi):
   shelf-map         Table 1: the volumes planned at each level, by shelf
 
 The figures are still pictures: they need no JavaScript, and the styles of
-their classes are in shell/css/biology.css of the site.
+their classes are in shell/css/biology.css of the site. seedhead and growth of
+site/figures/ are the same two figures with a slider, for a page that loads
+them; tests/test_interactive.py compares them with the functions here.
 
 The shelves need two more things, which this script writes too, from
 bhb/cover.py: shell/img/shelf-<letter>.svg, the picture of the first cover of
@@ -77,15 +79,21 @@ SPIRALS = ((21, "one"), (34, "two"))  # the step from seed to seed of each marke
 SFIRST = {21: 16, 34: 12}  # the first seed of each marked spiral
 
 
-def seed(i: int) -> tuple[float, float]:
-    """The place of the seed with the number i in the viewBox."""
-    r, a = SC * math.sqrt(i), i * GOLDEN
+def seed(i: int, angle: float = GOLDEN) -> tuple[float, float]:
+    """The place of the seed with the number i in the viewBox, when each seed is turned by angle (in radians)."""
+    r, a = SC * math.sqrt(i), i * angle
     return SW / 2 + r * math.cos(a), SW / 2 - r * math.sin(a)
 
 
 def spiral(step: int) -> list[int]:
     """The numbers of the seeds of the marked spiral with this step."""
     return list(range(SFIRST[step], SN + 1, step))
+
+
+def seed_gap(angle: float = GOLDEN) -> float:
+    """The shortest distance between two seeds of the head, in units of c."""
+    seeds = [seed(i, angle) for i in range(1, SN + 1)]
+    return min(math.dist(p, q) for i, p in enumerate(seeds) for q in seeds[:i]) / SC
 
 
 SEED_TEXT = {
@@ -108,6 +116,24 @@ SEED_TEXT = {
 }
 
 
+def seedhead_body(angle: float = GOLDEN) -> str:
+    """The seeds at this angle, with the lines of the two marked spirals at the golden angle only."""
+    out = []
+    marked = {i: name for step, name in SPIRALS for i in spiral(step)}
+    for step, name in SPIRALS:
+        pts = " ".join("{:.1f},{:.1f}".format(*seed(i, angle)) for i in spiral(step))
+        if angle == GOLDEN:
+            out.append(f'<polyline class="way {name}" points="{pts}"/>')
+    for name in ("", *(name for _, name in SPIRALS)):
+        out.append(f'<g class="{("seed " + name).strip()}">')
+        for i in range(1, SN + 1):
+            if marked.get(i, "") == name:
+                x, y = seed(i, angle)
+                out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{2.7 + 2.5 * i / SN:.1f}"/>')
+        out.append("</g>")
+    return "\n".join(out)
+
+
 def seedhead_svg(lang: str = "en") -> str:
     t = SEED_TEXT[lang]
     fid = "fig1" if lang == "en" else "fig1vi"
@@ -115,19 +141,9 @@ def seedhead_svg(lang: str = "en") -> str:
         f'<svg class="fig-svg fig-seeds" viewBox="0 0 {SW} {SW}" role="img" aria-labelledby="{fid}-title {fid}-desc">',
         f'<title id="{fid}-title">{t["title"]}</title>',
         f'<desc id="{fid}-desc">{t["desc"]}</desc>',
+        seedhead_body(),
+        "</svg>",
     ]
-    for step, name in SPIRALS:
-        pts = " ".join("{:.1f},{:.1f}".format(*seed(i)) for i in spiral(step))
-        out.append(f'<polyline class="way {name}" points="{pts}"/>')
-    marked = {i: name for step, name in SPIRALS for i in spiral(step)}
-    for name in ("", *(name for _, name in SPIRALS)):
-        out.append(f'<g class="{("seed " + name).strip()}">')
-        for i in range(1, SN + 1):
-            if marked.get(i, "") == name:
-                x, y = seed(i)
-                out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{2.7 + 2.5 * i / SN:.1f}"/>')
-        out.append("</g>")
-    out.append("</svg>")
     return "\n".join(out)
 
 
@@ -148,14 +164,19 @@ GW, GHT = 300, 208  # the viewBox
 GTOP = 1.28  # the dashed curve stops at this number, in 1e9 cells in a millilitre
 
 
-def free(t: float) -> float:
+def free(t: float, T: float = GD) -> float:
     """The number of cells after t hours, when each cell divides once in the time T."""
-    return GN0 * 2 ** (t / GD)
+    return GN0 * 2 ** (t / T)
 
 
-def logistic(t: float) -> float:
+def logistic(t: float, T: float = GD) -> float:
     """The number of cells after t hours in the logistic model."""
-    return GK / (1 + (GK / GN0 - 1) * 2 ** (-t / GD))
+    return GK / (1 + (GK / GN0 - 1) * 2 ** (-t / T))
+
+
+def half_time(T: float = GD) -> float:
+    """The hours until the logistic model has K/2 cells, where it grows fastest."""
+    return T * math.log2(GK / GN0 - 1)
 
 
 GROWTH_TEXT = {
@@ -195,20 +216,17 @@ def gy(n: float) -> float:
     return GY0 - GU * n / 1e9
 
 
-def growth_svg(lang: str = "en") -> str:
+def growth_body(lang: str = "en", T: float = GD) -> str:
+    """The axes, the two curves and their labels, when each cell divides once in the time T (in hours)."""
     t = GROWTH_TEXT[lang]
-    fid = "fig2" if lang == "en" else "fig2vi"
-    end = GD * math.log2(GTOP * 1e9 / GN0)  # the dashed curve leaves the figure here
-    curve = " ".join(f"{gx(h):.1f},{gy(logistic(h)):.1f}" for h in (GH * i / 72 for i in range(73)))
-    alt = " ".join(f"{gx(h):.1f},{gy(free(h)):.1f}" for h in (end * i / 60 for i in range(61)))
+    right, top = gx(GH) + 8, gy(GTOP * 1e9)
+    end = min(GH, T * math.log2(GTOP * 1e9 / GN0))  # the dashed curve leaves the figure here
+    curve = " ".join(f"{gx(h):.1f},{gy(logistic(h, T)):.1f}" for h in (GH * i / 72 for i in range(73)))
+    alt = " ".join(f"{gx(h):.1f},{gy(free(h, T)):.1f}" for h in (end * i / 60 for i in range(61)))
     out = [
-        f'<svg class="fig-svg fig-growth" viewBox="0 0 {GW} {GHT}" role="img" '
-        f'aria-labelledby="{fid}-title {fid}-desc">',
-        f'<title id="{fid}-title">{t["title"]}</title>',
-        f'<desc id="{fid}-desc">{t["desc"]}</desc>',
-        f'<line class="axis" x1="{GX0}" y1="{GY0}" x2="{gx(GH) + 8:.0f}" y2="{GY0}"/>',
-        f'<line class="axis" x1="{GX0}" y1="{GY0}" x2="{GX0}" y2="{gy(GTOP * 1e9):.0f}"/>',
-        f'<line class="ref" x1="{GX0}" y1="{gy(GK):.1f}" x2="{gx(GH) + 8:.0f}" y2="{gy(GK):.1f}"/>',
+        f'<line class="axis" x1="{GX0}" y1="{GY0}" x2="{right:.0f}" y2="{GY0}"/>',
+        f'<line class="axis" x1="{GX0}" y1="{GY0}" x2="{GX0}" y2="{top:.0f}"/>',
+        f'<line class="ref" x1="{GX0}" y1="{gy(GK):.1f}" x2="{right:.0f}" y2="{gy(GK):.1f}"/>',
     ]
     for h in range(GH + 1):
         out.append(f'<line class="tick" x1="{gx(h):.0f}" y1="{GY0}" x2="{gx(h):.0f}" y2="{GY0 + 4}"/>')
@@ -218,14 +236,30 @@ def growth_svg(lang: str = "en") -> str:
         out.append(f'<line class="tick" x1="{GX0 - 4}" y1="{y:.1f}" x2="{GX0}" y2="{y:.1f}"/>')
         out.append(f'<text class="num" x="{GX0 - 7}" y="{y + 4:.1f}" text-anchor="end">'
                    f"{num(n, 1, lang) if n < 1 else n}</text>")
+    # The labels stay clear of the curves: a slow curve ends at the right edge, with its label above it.
+    fx, fy = (gx(end) - 9, top + 22) if end < GH else (right, gy(free(end, T)) - 6)
+    lx, ly, side = (right, gy(GK) + 74, "end") if T <= GD else (GX0 + 8, gy(GK) + 14, "start")
     out += [
-        f'<text class="num" x="{gx(GH) + 8:.0f}" y="{GY0 + 31}" text-anchor="end">{t["time"]}</text>',
+        f'<text class="num" x="{right:.0f}" y="{GY0 + 31}" text-anchor="end">{t["time"]}</text>',
         f'<text class="num" x="{GX0 - 30}" y="10" text-anchor="start">{t["cells"]}</text>',
         f'<polyline class="alt" points="{alt}"/>',
         f'<polyline class="path" points="{curve}"/>',
-        f'<text class="lab" x="{gx(end) - 9:.1f}" y="{gy(GTOP * 1e9) + 22:.1f}" text-anchor="end">{t["free"]}</text>',
-        f'<text class="lab a" x="{gx(GH) + 8:.0f}" y="{gy(GK) + 74:.1f}" text-anchor="end">{t["logistic"]}</text>',
+        f'<text class="lab" x="{fx:.1f}" y="{fy:.1f}" text-anchor="end">{t["free"]}</text>',
+        f'<text class="lab a" x="{lx:.0f}" y="{ly:.1f}" text-anchor="{side}">{t["logistic"]}</text>',
         f'<circle class="dot-a" cx="{GX0}" cy="{gy(GN0):.1f}" r="3"/>',
+    ]
+    return "\n".join(out)
+
+
+def growth_svg(lang: str = "en") -> str:
+    t = GROWTH_TEXT[lang]
+    fid = "fig2" if lang == "en" else "fig2vi"
+    out = [
+        f'<svg class="fig-svg fig-growth" viewBox="0 0 {GW} {GHT}" role="img" '
+        f'aria-labelledby="{fid}-title {fid}-desc">',
+        f'<title id="{fid}-title">{t["title"]}</title>',
+        f'<desc id="{fid}-desc">{t["desc"]}</desc>',
+        growth_body(lang),
         "</svg>",
     ]
     return "\n".join(out)
