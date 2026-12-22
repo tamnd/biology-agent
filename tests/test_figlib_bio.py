@@ -110,7 +110,7 @@ def test_each_size_has_a_source():
         if s.source == "none":
             assert s.kind == "model" and s.note, name
         else:
-            assert re.fullmatch(r"(BNID \d{6}|doi 10\.\d{4,9}/\S+)", s.source), name
+            assert re.fullmatch(r"(BNID \d{6}|doi 10\.\d{4,9}/\S+|https://med\.libretexts\.org/\S+)", s.source), name
         if s.low is not None:
             assert s.low <= s.value <= s.high, name
 

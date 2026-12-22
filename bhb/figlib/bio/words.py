@@ -5,13 +5,17 @@ the terms of the glossary of the handbook (i18n/vi/glossary.yaml): keep them the
 the glossary does not have yet. A label is the exact text that a drawing function gives as the key of a spot."""
 
 WORDS: dict[str, dict[str, str]] = {"vi": {
-    # from the glossary
+    # from the glossary (transmitter is its neurotransmitter)
     "Golgi apparatus": "bộ máy Golgi", "actin filament": "vi sợi", "bacterium": "vi khuẩn",
     "cell membrane": "màng sinh chất", "cell wall": "thành tế bào", "chloroplast": "lục lạp",
     "cytoplasm": "tế bào chất", "cytoskeleton": "bộ khung tế bào", "endoplasmic reticulum": "lưới nội chất",
     "flagellum": "roi", "messenger RNA": "RNA thông tin", "microtubule": "vi ống", "mitochondrion": "ti thể",
     "nucleus": "nhân", "receptor": "thụ thể", "starch": "tinh bột", "transfer RNA": "RNA vận chuyển",
     "vacuole": "không bào", "centrosome": "trung thể", "backbone": "xương sống", "stem": "thân",
+    "brain": "não", "lung": "phổi", "heart": "tim", "liver": "gan", "stomach": "dạ dày", "kidney": "thận",
+    "large intestine": "ruột già", "small intestine": "ruột non", "skin": "da", "capillary": "mao mạch",
+    "red blood cell": "hồng cầu", "platelet": "tiểu cầu", "artery": "động mạch", "vein": "tĩnh mạch",
+    "pollen": "hạt phấn", "transmitter": "chất trung gian hoá học", "flower": "hoa",
     # not in the glossary yet
     "animal cell": "tế bào động vật", "plant cell": "tế bào thực vật", "yeast cell": "tế bào nấm men",
     "actin": "actin", "basket": "rổ nhân", "bud": "chồi", "bud scar": "sẹo chồi", "cis side": "mặt cis",
@@ -39,11 +43,40 @@ WORDS: dict[str, dict[str, str]] = {"vi": {
     "large subunit, protein": "tiểu phần lớn, protein", "small subunit, RNA": "tiểu phần nhỏ, RNA",
     "small subunit, protein": "tiểu phần nhỏ, protein", "rotor": "phần quay", "stator": "phần đứng yên",
     "transfer RNA A": "RNA vận chuyển ở vị trí A", "transfer RNA P": "RNA vận chuyển ở vị trí P",
-    "transfer RNA E": "RNA vận chuyển ở vị trí E", "antibody": "kháng thể", "haemoglobin": "hemoglobin",
+    "transfer RNA E": "RNA vận chuyển ở vị trí E", "antibody": "kháng thể", "haemoglobin": "haemoglobin",
     "nucleosome": "nucleosome", "water": "nước", "oxygen": "oxygen", "carbon dioxide": "carbon dioxide",
     "peptide bond": "liên kết peptide", "methyl group": "nhóm methyl", "ring of glucose": "vòng glucose",
+    # bodies (the ovary is the one of a flower; the glossary has the ovary of an animal, buồng trứng)
+    "head": "đầu", "shoulder": "vai", "arm": "cánh tay", "hand": "bàn tay", "chest": "ngực", "belly": "bụng",
+    "leg": "chân", "knee": "đầu gối", "foot": "bàn chân", "windpipe": "khí quản", "bladder": "bàng quang",
+    "nose": "mũi", "eye": "mắt", "ear": "tai", "whiskers": "ria", "tail": "đuôi", "front leg": "chân trước",
+    "hind leg": "chân sau", "antenna": "râu", "thorax": "ngực", "abdomen": "bụng", "wing": "cánh", "mouth": "miệng",
+    "pharynx": "hầu", "intestine": "ruột", "egg": "trứng", "vulva": "lỗ sinh dục cái", "gonad": "tuyến sinh dục",
+    "gill cover": "nắp mang", "scale": "vảy", "stripe": "vân", "back fin": "vây lưng", "tail fin": "vây đuôi",
+    "anal fin": "vây hậu môn", "belly fin": "vây bụng", "chest fin": "vây ngực", "nostril": "lỗ mũi",
+    "finger": "ngón tay", "toe": "ngón chân", "web": "màng bơi", "line organ": "cơ quan đường bên", "petal": "cánh hoa",
+    "sepal": "lá đài", "anther": "bao phấn", "filament": "chỉ nhị", "stigma": "đầu nhuỵ", "style": "vòi nhuỵ",
+    "ovary": "bầu nhuỵ", "ovule": "noãn", "flower stalk": "cuống hoa", "nectary": "tuyến mật", "seed coat": "vỏ hạt",
+    "cotyledon": "lá mầm", "first leaves": "chồi mầm", "young stem": "thân mầm", "young root": "rễ mầm",
+    "scar of the stalk": "rốn hạt", "frog": "ếch", "mouse": "chuột", "zebrafish": "cá ngựa vằn", "bean": "hạt đậu",
+    # tissues
+    "basement membrane": "màng đáy", "fibroblast": "nguyên bào sợi", "collagen fibre": "sợi collagen",
+    "goblet cell": "tế bào đài", "mucus": "chất nhầy", "tight junction": "liên kết chặt", "desmosome": "thể liên kết",
+    "belt of actin": "dải actin", "dendrite": "sợi nhánh", "cell body": "thân neuron", "axon": "sợi trục",
+    "myelin sheath": "bao myelin", "node of Ranvier": "eo Ranvier", "axon terminal": "tận cùng sợi trục",
+    "Schwann cell": "tế bào Schwann", "axon hillock": "gò sợi trục", "synaptic vesicle": "túi synapse",
+    "synaptic cleft": "khe synapse", "dendritic spine": "gai sợi nhánh", "postsynaptic density": "vùng đặc sau synapse",
+    "open vesicle": "túi đang mở", "calcium ion": "ion calcium", "calcium channel": "kênh calcium", "Z disc": "đĩa Z",
+    "thick filament": "sợi dày", "thin filament": "sợi mảnh", "myosin head": "đầu myosin", "M line": "vạch M",
+    "A band": "băng A", "I band": "băng I", "H zone": "vùng H", "myofibril": "tơ cơ", "smooth muscle": "cơ trơn",
+    "outer coat": "lớp áo ngoài", "endothelium": "nội mô", "outer elastic layer": "màng chun ngoài",
+    "inner elastic layer": "màng chun trong", "cell joint": "chỗ nối tế bào",
+    "small vessel of the wall": "mạch nuôi mạch", "pericyte": "tế bào quanh mạch", "granule": "hạt",
+    "frog red cell": "hồng cầu ếch", "neutrophil": "bạch cầu trung tính", "eosinophil": "bạch cầu ưa acid",
+    "basophil": "bạch cầu ưa base", "lymphocyte": "tế bào lympho", "monocyte": "bạch cầu đơn nhân",
     # the same word in Vietnamese
     "ATP synthase": "ATP synthase", "DNA": "DNA", "cholesterol": "cholesterol", "lysosome": "lysosome",
     "peroxisome": "peroxisome", "ribosome": "ribosome",
     "RNA": "RNA", "base": "base", "anticodon": "anticodon", "ribose": "ribose",
+    "synapse": "synapse", "titin": "titin",
 }}

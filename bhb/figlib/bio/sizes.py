@@ -2,9 +2,9 @@
 
 A drawing never holds a size of its own: it asks size("chloroplast length"), in micrometres. An entry has the value that
 the drawing uses, the range that the source gives when it has one, the organism with the condition, and the source: a
-BioNumbers number (BNID, https://bionumbers.hms.harvard.edu) or a DOI. `kind` says how sure it is: "measured" is a
-measurement in the source, "typical" is a round value of a review or a textbook, and "model" is a choice of the drawing
-that has no source of its own (the note says why).
+BioNumbers number (BNID, https://bionumbers.hms.harvard.edu), a DOI or a stable page. `kind` says how sure it is:
+"measured" is a measurement in the source, "typical" is a round value of a review or a textbook, and "model" is a choice
+of the drawing that has no source of its own (the note says why).
 
 Each source was opened on 2026-12-22. The table has the form of numbers.yaml of the handbook, so its entries can move
 there when that registry takes them.
@@ -22,12 +22,15 @@ class Size:
     value: float
     unit: str
     organism: str
-    source: str                     # "BNID 100001" or "doi 10.1242/jcs.01113"
+    source: str                     # "BNID 100001", "doi 10.1242/jcs.01113" or a stable page
     low: float | None = None
     high: float | None = None
     kind: str = "measured"          # measured, typical or model
     note: str = ""
 
+
+# LibreTexts, Human Anatomy (Lange and others), 18.2: a table of the typical vessels
+VESSELS = "https://med.libretexts.org/@go/page/63484"
 
 SIZES: dict[str, Size] = {
     # ---------------------------------------------------------------- the bacterium
@@ -133,6 +136,91 @@ SIZES: dict[str, Size] = {
     "thylakoid width": Size(12.7, "nm", "Arabidopsis thaliana, two membranes and the lumen", "doi 10.1002/pld3.280",
                             12.2, 13.2),
     "thylakoid membrane": Size(4.9, "nm", "Chlamydomonas reinhardtii", "BNID 111325"),
+    # ---------------------------------------------------------------- whole bodies
+    "person height": Size(1.7, "m", "human, men of Germany born from 1865 to 1975", "doi 10.1002/ajhb.70085", 1.658,
+                          1.801,
+                          note="the means of the first and the last years are the range; 1.7 m is a round value in it"),
+    "mouse length": Size(86, "mm", "house mouse C57BL/6J, 10 weeks, from the nose to the root of the tail",
+                         "doi 10.1097/OPX.0000000000001036"),
+    "fly length": Size(2.5, "mm", "Drosophila melanogaster, adult", "BNID 100750"),
+    "fly wing length": Size(2.2, "mm", "Drosophila melanogaster, adult female", "none", kind="model",
+                            note="no measurement was opened; the wing is a little shorter than the body"),
+    "worm length": Size(1051, "um", "Caenorhabditis elegans N2, hermaphrodite, first day as an adult",
+                        "doi 10.17912/micropub.biology.001299", 970, 1133),
+    "worm width": Size(61.5, "um", "Caenorhabditis elegans N2, hermaphrodite, first day as an adult",
+                       "doi 10.17912/micropub.biology.001299", 58.9, 64.1),
+    "fish length": Size(25, "mm", "zebrafish, adult, without the tail fin", "doi 10.1089/zeb.2014.0976",
+                        kind="model", note="the source says that an adult is longer than 18 mm; 25 mm is our choice"),
+    "frog length": Size(105, "mm", "Xenopus laevis, adult female, from the snout to the vent",
+                        "doi 10.3390/ani16233836",
+                        80, 130, note="the middle of the range of the source"),
+    "flower length": Size(4, "mm", "Arabidopsis thaliana, open flower without its stalk", "none", kind="model",
+                          note="no measurement was opened; the parts have the proportions of the look of the flower"),
+    "seed length": Size(14.2, "mm", "kidney bean (Phaseolus vulgaris), dry seed", "doi 10.1038/s41598-025-29392-6"),
+    "seed width": Size(9.55, "mm", "kidney bean (Phaseolus vulgaris), dry seed", "doi 10.1038/s41598-025-29392-6"),
+    # ---------------------------------------------------------------- tissues
+    "enterocyte height": Size(30.3, "um", "rat, jejunum, control animals", "doi 10.1590/s0100-879x2004001100006",
+                              28, 32.6),
+    "enterocyte volume": Size(1400, "um3", "human, small intestine", "BNID 111216"),
+    "enterocyte width": Size(6.8, "um", "human, small intestine", "BNID 111216", kind="model",
+                             note="from the volume of the source and the height of 30.3 um, as a square column"),
+    "enterocyte nucleus length": Size(8.5, "um", "human, small intestine", "none", kind="model",
+                                      note="drawn from the look of the cell in micrographs; no source was opened"),
+    "brush border": Size(1, "um", "small intestine, the length of a microvillus", "BNID 111734"),
+    "brush border microvilli": Size(3000, "1", "small intestine, for each cell, the largest number", "BNID 111733"),
+    "neuron body width": Size(57.6, "um", "cat, alpha motor neuron of the spinal cord", "BNID 112111"),
+    "axon width": Size(6.7, "um", "cat, axon of an alpha motor neuron", "BNID 112111"),
+    "axon to fibre ratio": Size(0.6, "1", "myelinated axons, the width of the axon as a share of the width with the"
+                                          " myelin", "BNID 110610"),
+    "node length": Size(1, "um", "large myelinated axons of nerves", "doi 10.1152/jn.00338.2015", kind="typical"),
+    "internode length": Size(1, "mm", "large myelinated axons of nerves", "doi 10.1152/jn.00338.2015", kind="typical"),
+    "axon terminal width": Size(1.24, "um", "turtle, visual cortex", "BNID 115068", kind="model",
+                                note="a sphere of the median volume of the source, 1 um3 (0.05 to 10.1 um3)"),
+    "synaptic cleft": Size(25, "nm", "chemical synapses", "BNID 112017", 20, 40, note="the range is of BNID 100721"),
+    "synaptic vesicle width": Size(45, "nm", "human brain", "BNID 102706", 40, 50),
+    "postsynaptic density thickness": Size(30, "nm", "rat brain", "BNID 114331"),
+    "postsynaptic density length": Size(300, "nm", "rat brain", "BNID 114331"),
+    "spine head width": Size(0.551, "um", "human cortex", "doi 10.3389/fncom.2026.1862383"),
+    "spine neck width": Size(0.148, "um", "human cortex", "doi 10.3389/fncom.2026.1862383"),
+    "spine neck length": Size(1.272, "um", "human cortex", "doi 10.3389/fncom.2026.1862383"),
+    "dendrite width": Size(0.8, "um", "thin branch of a dendrite", "none", kind="model",
+                           note="no source was opened"),
+    "sarcomere length": Size(2.6, "um", "human skeletal muscle", "doi 10.1002/ana.24654", kind="model",
+                             note="the source says that the filaments overlap best up to about this length"),
+    "thick filament length": Size(1.6, "um", "human skeletal muscle", "doi 10.1002/ana.24654"),
+    "thin filament length": Size(1.2, "um", "human skeletal muscle", "doi 10.1002/ana.24654", 1.1, 1.3),
+    "thick filament width": Size(15, "nm", "vertebrate skeletal muscle", "none", kind="model",
+                                 note="no source was opened"),
+    "thick filament spacing": Size(43, "nm", "vertebrate skeletal muscle", "none", kind="model",
+                                   note="no source was opened; it falls when the sarcomere gets longer"),
+    "thick filament crown": Size(14.3, "nm", "vertebrate skeletal muscle, between two rows of heads", "none",
+                                 kind="model", note="no source was opened"),
+    "myofibril width": Size(1, "um", "vertebrate skeletal muscle", "none", kind="model", note="no source was opened"),
+    "muscle fibre width": Size(50, "um", "human skeletal muscle", "none", kind="model",
+                               note="no source was opened for human muscle; a fibre of a mouse is 17 um wide"
+                                    " (BNID 101974)"),
+    "artery lumen": Size(6, "mm", "human, muscular artery", VESSELS, kind="typical"),
+    "artery wall": Size(1, "mm", "human, muscular artery", VESSELS, kind="typical"),
+    "vein lumen": Size(5, "mm", "human", VESSELS, kind="typical"),
+    "vein wall": Size(0.5, "mm", "human", VESSELS, kind="typical"),
+    "capillary lumen": Size(9, "um", "human", VESSELS, kind="typical"),
+    "capillary wall": Size(0.5, "um", "human", VESSELS, kind="typical"),
+    # ---------------------------------------------------------------- blood cells
+    "red cell width": Size(7.7, "um", "human", "BNID 108239"),
+    "red cell thickness": Size(2, "um", "human, at the rim", "BNID 100799"),
+    "frog red cell length": Size(17.8, "um", "Xenopus laevis", "BNID 102924", 16, 19.7,
+                                 note="the middle of the range of the source"),
+    "frog red cell width": Size(11.5, "um", "Xenopus laevis", "BNID 102924", 9.5, 13.6,
+                                note="the middle of the range of the source"),
+    "neutrophil width": Size(8.4, "um", "human, not spread on glass", "BNID 100510", 7.3, 9.7),
+    "lymphocyte width": Size(7.3, "um", "human, not spread on glass", "BNID 100507", 6.8, 7.8),
+    "monocyte width": Size(8.8, "um", "human, not spread on glass", "BNID 100508", 7.72, 9.99),
+    "eosinophil width": Size(9, "um", "human, not spread on glass", "BNID 115184", kind="model",
+                             note="the source gives a membrane of 324 um2, so a smooth sphere can be 10.2 um at most"),
+    "basophil width": Size(8.5, "um", "human, not spread on glass", "doi 10.1016/j.mex.2025.103722", kind="model",
+                           note="the source gives 12 to 15 um for a cell that is spread on glass"),
+    "platelet width": Size(3, "um", "human, at rest", "doi 10.3390/ijms27041976", 2, 4),
+    "platelet thickness": Size(0.5, "um", "human, at rest", "doi 10.3390/ijms27041976"),
 }
 
 
