@@ -4,6 +4,8 @@ All notable changes to biology-agent are in this file. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-22
+
 ### Added
 
 - `organisms.yaml`, the registry of the species. A species in italics prints in full at its first use in a chapter and short after it, with its common name in the language of the page. The codes T001 to T005 check the file and the names in the text.
