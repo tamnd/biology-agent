@@ -67,6 +67,11 @@ def test_z0_uses_each_form():
         "a law with its evidence": r"^::: law law:\S+ \(.+\) \{evidence=xp:\S+,lab:",
         "a home lab with a safety block": r"^::: lab .*kind=home[^\n]*\n(?:(?!^:::$).*\n)*::: safety$",
         "an activity with an adult": r"^::: lab .*kind=activity[^}]*adult=true",
+        "a species": r"(?<!\*)\*[A-Z][a-z]+ [a-z]+\*(?!\*)",
+        "a species in its short form": r"(?<!\*)\*[A-Z]\. [a-z]+\*(?!\*)",
+        "a gene symbol": r"(?<!\*)\*[a-z]{3}[A-Z]\*(?!\*)",
+        "a measured number": r"\\num\{[a-z0-9-]+\}",
+        "a measured number with its range": r"\\num\[(?:range|full)\]\{[a-z0-9-]+\}",
         "a simulation": r"^::: simulation sim:\S+ \(.+\) \{sim=[a-z0-9-]+[ }]",
         "a simulation with a moving figure": r"^::: simulation sim:\S+ \(.+\) \{sim=[a-z0-9-]+ interactive=[\w-]+\}",
     }

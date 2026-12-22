@@ -1,0 +1,5 @@
+# source: PubChem, from pubchem.ncbi.nlm.nih.gov/rest/pug
+# release: none; see the date
+# date: 2026-12-22
+cid	title	formula	molar_mass	names
+5957	5'-Atp	C10H16N5O13P3	507.18	ATP | adenosine triphosphate
