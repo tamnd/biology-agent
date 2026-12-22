@@ -58,6 +58,18 @@ ref.number: "{word} {number}"
 ref.unnumbered: "{word} trong Mục {section}"
 ref.open: "{word} ({name})"
 
+num.range: "{low} đến {high}"
+num.full: "{value} ({range})"
+num.per: "mỗi {unit}"
+num.unit.cell: "{n, plural, other {tế bào}}"
+num.unit.gene: "{n, plural, other {gen}}"
+num.unit.nucleotide: "{n, plural, other {nucleotide}}"
+num.unit.generation: "{n, plural, other {thế hệ}}"
+num.unit.day: "{n, plural, other {ngày}}"
+num.grade.measured: số đo
+num.grade.estimated: số ước lượng
+num.grade.rule_of_thumb: quy tắc nhớ nhanh
+
 cite.two: "{first} và {second}"
 cite.many: "{first} và cs."
 cite.ordinal: "{number}{suffix, select, other {}}"

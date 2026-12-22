@@ -1,0 +1,26 @@
+# The molecules of the test handbook (bhb/molecules.py). `bhb pins --root testdata/handbook` checks each number.
+- id: atp
+  kind: small molecule
+  name: {en: adenosine triphosphate, vi: ATP}
+  symbol: ATP
+  formula: C10H16N5O13P3
+  molar_mass: 507.18
+  pubchem: 5957
+  hint: {en: the molecule that carries energy from one reaction to another in all cells, vi: phân tử mang năng lượng từ phản ứng này sang phản ứng khác trong mọi tế bào}
+- id: beta-galactosidase
+  kind: protein
+  name: {en: beta-galactosidase, vi: beta-galactosidase}
+  gene: lacZ
+  organism: escherichia-coli
+  length: 1024
+  uniprot: P00722
+  hint: the enzyme of bacteria that cuts lactose
+- id: p53
+  kind: protein
+  name: {en: cellular tumour antigen p53, vi: p53}
+  gene: TP53
+  organism: homo-sapiens
+  length: 393
+  uniprot: P04637
+  hgnc: HGNC:11998
+  hint: a protein that stops the cell cycle or starts cell death when DNA is damaged

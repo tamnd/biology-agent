@@ -28,6 +28,9 @@ span.ref { font-family: sans-serif; font-size: 0.75em; color: #6B7280; margin-le
 div.untranslated { font-style: italic; color: #6B7280; }
 span.untranslatedmark { font-style: normal; font-weight: bold; margin-right: 0.3em; }
 span.homeref { font-family: sans-serif; font-size: 0.75em; color: #6B7280; margin-left: 0.3em; }
+/* a measured number: a tap, the focus or the pointer shows its record (bhb/numbers.py) */
+span.measure[title] { cursor: help; }
+span.measure[title]:focus::after { content: " (" attr(title) ")"; font-size: 0.8em; color: #6B7280; }
 div.lead { font-style: italic; margin: 0.4em 0 0.8em; }
 div.facts { background: #F1F4FB; border-left: 3px solid #2B59C3; padding: 0.4em 0.8em; margin: 0.6em 0 1em; font-size: 0.92em; }
 div.facts p { margin: 0.15em 0; text-indent: 0; padding-left: 6.6em; text-indent: -6.6em; }

@@ -25,6 +25,7 @@ Each diagnostic has a code of the list of codes, a file, a line and a column. Th
    levels that need one (L003, L004), and the Lean boxes agree with the ties (L006); and
    the checks of the science blocks of blocks.py (K001 to K005): the evidence of a law, the source of an experiment,
    the program of a simulation, the link of a misconception, and the date and the sources of a state; and
+   the names of species, genes and molecules in the text (T003 to T005, M004, M005) and the measured numbers (Q003); and
    the units check of quantities.py (U001 for quantities.yaml, U002 to U004 for the formulas), and the checks of
    constants.py (U005 for \\qty, U006 for constants.yaml, U007 for \\const, U008 for a constant typed by hand),
    the check of the examples and estimates of examples.py (N001 to N005), and the safety check of the labs of
@@ -37,8 +38,9 @@ Each diagnostic has a code of the list of codes, a file, a line and a column. Th
    with `--volume`, because a new form of the registry can take the symbols of another volume; each entry of
    lean/book.json names a label of a matching kind (L002), book.json is clean and comes from the pin of EDITION
    (L005), each released label still exists (R003), each record of refs/ is cited (R005, a warning) and keeps to
-   the schema of refs.py (R006), the list of languages is well formed (S003), and the
-   strings of each language agree with English (I003, in languages.py).
+   the schema of refs.py (R006), the registries organisms.yaml (T001, T002), molecules.yaml (M001 to M003) and
+   numbers.yaml (Q001, Q002) keep to their schemas and to the pinned records of data/pins/, the list of languages is
+   well formed (S003), and the strings of each language agree with English (I003, in languages.py).
 
 With `--lang` (a book of another language), `check_lang` runs instead: the checks of translation.py on the files of
 i18n/<folder>/ (I001 for the structure and the front matter, I004 for a banned word, I005 for text that is not in NFC,
@@ -68,7 +70,22 @@ import re
 import sys
 from dataclasses import dataclass
 
-from . import blocks, budget, constants, examples, languages, lean, notation, prose, quantities, safety, style
+from . import (
+    blocks,
+    budget,
+    constants,
+    examples,
+    languages,
+    lean,
+    molecules,
+    notation,
+    numbers,
+    organisms,
+    prose,
+    quantities,
+    safety,
+    style,
+)
 from .book import Book
 from .content import _line_of
 from .diag import FAULT, WARNING, Diag, Diags
@@ -591,6 +608,9 @@ def run_checks(book: Book, codes: list[str] | None = None, web_pages: bool = Tru
     all_codes = [v.code for v in book.volumes]
     qs = quantities.load(book.root, book.diags)
     consts = constants.check_file(book.root, book.diags)
+    organisms.check_file(book.root, book.diags)
+    molecules.check_file(book.root, book.diags)
+    cited |= {k for n in numbers.check_file(book, book.diags).entries.values() for k in n.sources}
     for v in book.volumes:
         if codes is not None and v.code not in codes:
             continue
@@ -606,6 +626,7 @@ def run_checks(book: Book, codes: list[str] | None = None, web_pages: bool = Tru
         blocks.check_volume(book, v, conv, book.diags)
         quantities.check_volume(book, v, book.diags, qs)
         constants.check_volume(book, v, book.diags, consts)
+        numbers.check_volume(book, v, book.diags)
         examples.check_volume(book, v, book.diags, qs)
         safety.check_volume(book, v, conv, book.diags)
     # the tables of symbols of every volume, also with `codes`: a new form in notation/registry.yaml can take the
@@ -856,6 +877,7 @@ def check_lang(book: Book, codes: list[str] | None = None, web_pages: bool = Tru
         _, _, conv = book.markdown(v)
         translation.terms(book, v, conv, book.diags)
         blocks.check_volume(book, v, conv, book.diags)     # K001 to K005 on the translated files
+        numbers.check_volume(book, v, book.diags)          # Q003 on the translated files
         safety.check_volume(book, v, conv, book.diags)     # H001 to H003, with the words of the language
         if v.translation.get("total", 0) > v.translation.get("missing", 0):
             figure_labels_stored(book, v, book.diags)

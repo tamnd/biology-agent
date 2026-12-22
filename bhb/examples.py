@@ -537,7 +537,7 @@ def check_volume(book, v: Volume, diags: Diags, qs: quantities.Quantities | None
     if qs is None or quantities.natural(book.root, v):
         return
     vols = closure(book.volumes, v.code)
-    expand = book.notation.expand
+    expand = book.formula
     for f in v.files:
         if not f.rel.endswith(".md"):
             continue

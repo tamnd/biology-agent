@@ -48,6 +48,7 @@ bhb check --lang vi --volume S1                    # the checks of the Vietnames
 bhb build --volume S1 --lang vi                    # build/S1-<version>-vi.pdf and .epub
 bhb figs --volume S14 --lang vi                    # draw the figures of S14 with the Vietnamese labels of i18n/vi/figs/
 bhb rules --check docs/quality.md                  # the table of the rules in docs/quality.md is the list of bhb
+bhb pins                                           # fetch the records of data/pins/ that the registries need and do not have
 bhb roadmap check                                  # the catalogue, the coverage and the generated tables of docs/plan/roadmap/
 ```
 
@@ -127,6 +128,9 @@ The list of the rules, with the code, the level and one line for each, is `bhb/r
 | U001 to U008 | Units, quantities and constants, when the handbook has `quantities.yaml`: an entry of `quantities.yaml` (U001), a symbol of a formula that is in neither `quantities.yaml` nor `constants.yaml` (U002), two sides or two terms with different dimensions (U003), a function argument or an exponent that is not a pure number (U004), a `\qty{value}{unit}` or a `\unit{unit}` that does not parse (U005), an entry of `constants.yaml` (U006), a `\const{key}` that names no constant (U007), and a number typed by hand that is the value of a constant (U008), but 9.81 right after the symbol g, a local value of g. An integer of 3 or 4 significant digits, with no point, is the value of a constant only when the text gives it the unit of the constant, and its zeros at the end do not count: `6378 km` is R_E, but `100 kPa` and `6378 people` pass. The notation of the shelf (`notation/M.yaml` for M1) gives the meaning of a symbol, and `quantities.yaml` its dimension (a meaning local to the chapter first, then an entry of `quantities.yaml` whose home is the chapter, then a meaning of the shelf): a letter of the notation with an index, as a_0, is a value of the quantity of the letter, and the entries of another shelf count only when the shelf has none. A volume with `units: natural` has no units check. U001 to U008 and N001 to N003 are warnings while the writers convert the text, and faults from bhb v0.2.0 on (`UNITS_ARE_FAULTS` in `bhb/constants.py`), but U005 and U007 are faults now: bhb cannot write such a macro, and TeX stops on it. A unit takes the prefix macros of siunitx, as `\qty{20}{\micro T}`. The command `bhb check --summary` prints a table of them for each chapter. A symbol with a mark, as `\dot{m}`, `\bar{v}` or `v'`, has an entry of its own when `quantities.yaml` has one (`\dot m` is a mass rate), else it has the dimension of its letter. `\unit{unit}` is a unit with no number, as `$\unit{1/s}$` or `$\unit{N}/(\unit{m/s})$`: bhb writes it as the unit of `\qty`, in the PDF and on the site. |
 | N001 to N005 | The computed examples and estimates, when the handbook has `quantities.yaml`: a printed result that bhb cannot compute from the inputs of its block (N001), a result of an example that is not the computed one at its printed precision (N002), and a result of an estimate that is not within a factor of 3 of the computed one (N003). A printed value with = of a symbol that the block computed, in the unit of its last printed value, that is not that value, is a new value of the symbol from there: bhb gives the warning N004 with both values, at all times, so that a wrong restatement still shows. Mark a true new value with `<!-- bhb:allow N004 reason -->`. A printed result that is the computed one, from the values in full precision, but that a side of the same relation with only numbers does not give, as $x = v t = 19.8 \times 7.00 = \qty{138.7}{m}$ after $v = \qty{19.8}{m/s}$ (19.809), gives the warning N005: the step before printed a value rounded and the result used it unrounded, so a reader who does the arithmetic of the page gets 138.6. Print the value with more digits. In the solutions (`solutions.md`), the lab sections (`*-lab.md`) and the lab blocks, outside the example and estimate blocks, N005 reads each relation whose side holds only numbers and whose next side, after `=` or `\approx`, is a printed value: $6653 - 6378 = \qty{274}{km}$ gives 275 km. A side after `\approx` and a value before % or "percent" are not read. The symbol g with no input in the block is the constant g of `constants.yaml`. |
 | H001 to H003 | The safety of the labs (section 41.6 of `docs/plan/41-experiments.md` of the handbook), also with `--lang`: a home lab has a `::: safety` block with text (H001); in an elementary or a middle volume, an activity or a home lab that names heat, a sharp tool, small parts, or water and electricity has `adult=true` (H002); an activity or a home lab uses nothing of the never list: mains, high voltage, a laser above class 2, a strong acid or base, a flame beyond a candle, a pressure vessel, a radioactive source, the inside of a smoke detector or a microwave oven, an opened or shorted lithium cell, the Sun through optics (H003). The words are in `bhb/i18n/<lang>/safety.yaml`, and a handbook adds its own in `safety/<lang>.yaml`; the text of a safety block may name the hazards |
+| T001 to T005 | The species: an entry of `organisms.yaml` (T001), its number against the pinned extract of the NCBI Taxonomy (T002), a species in the text that is not in the file, or a short form that fits two species (T003), a scientific name that is not in italics (T004), and a warning for an older name that a chapter uses before the name of the file (T005) |
+| M001 to M005 | The genes, proteins and small molecules: an entry of `molecules.yaml` (M001), a gene symbol that is not in the style of its species (M002), an identifier of UniProt, HGNC or PubChem that is not in the pinned extract or disagrees with it (M003), a gene symbol in the text that is not in the file or has other capital letters there (M004), and a protein or a small molecule in italics (M005) |
+| Q001 to Q003 | The measured numbers: an entry of `numbers.yaml` (Q001), an entry with no source, or with a source or a species that does not exist (Q002), and a `\num{}` that names no entry or asks for something that the entry does not have (Q003) |
 
 Each PDF build counts the pages of each chapter from the table of contents and keeps them, with a hash of the source of the chapter, in `.cache/pages/<code>.json` of the handbook and in a store that all the clones on the computer share: `$BHB_PAGES_DIR`, else `$XDG_CACHE_HOME/bhb/pages`, else `~/.cache/bhb/pages`. So a new clone, a new worktree and the clone of `bhb publish` know the pages of the last build. `bhb check` takes the pages of a chapter in this order, and its message says which one it took:
 
@@ -158,6 +162,49 @@ The `prerequisites` of the concepts make a graph with no cycle (C005); `requires
 ### Notation
 
 `notation/registry.yaml` lists each symbol with its LaTeX, its macro, its meaning, the volume that introduces it and the concept it belongs to: a list, or a map whose `symbols:` holds the list. The macros are written out in the mathematics of the PDF and the EPUB. In the LaTeX, a dot stands for each argument, as `\operatorname{rank} .` or `\mathbf{.}`; a table finds such an entry with any argument. A macro that is a command of LaTeX itself, as `\le`, or the way the text writes the symbol, as `\{ \}`, only names the symbol and is not replaced. The table of symbols in the summary of a chapter must agree with the registry, and a meaning that differs in one chapter needs a `local` entry for that scope.
+
+### Organisms, molecules and measured numbers
+
+Three files at the root of the handbook hold the species, the molecules and the measured numbers of the series. The docstrings of `bhb/organisms.py`, `bhb/molecules.py` and `bhb/numbers.py` give each field.
+
+```yaml
+# organisms.yaml
+- id: escherichia-coli
+  name: Escherichia coli
+  common: {en: colon bacterium, vi: vi khuẩn đường ruột}
+  taxid: 562
+
+# molecules.yaml
+- id: p53
+  kind: protein                # protein, gene or small molecule
+  name: {en: cellular tumour antigen p53, vi: p53}
+  gene: TP53
+  organism: homo-sapiens
+  uniprot: P04637
+  hgnc: HGNC:11998
+  hint: a protein that stops the cell cycle when DNA is damaged
+
+# numbers.yaml
+- id: ecoli-length
+  value: 3.9
+  low: 3.0
+  high: 4.8
+  unit: µm
+  organism: escherichia-coli
+  condition: {en: growing in LB medium, vi: đang lớn trong môi trường LB}
+  method: light microscopy
+  year: 2011
+  source: volkmer2011          # a key of refs/
+  grade: measured              # measured, estimated or rule of thumb
+```
+
+In the text a writer puts the name of a species in italics, `*Escherichia coli*` or `*E. coli*`. The first use in a chapter prints in full, and each later use prints short. On a page of the web the first use has the common name as its title, in the language of the page. A heading prints the name as it is written. A species that is not in `organisms.yaml` is a fault. bhb finds one by the form of the name: a short form such as `*X. laevis*`, a genus of the file with another word, or two words with Latin endings. A name with no such ending, as *Danio rerio*, passes when its genus is not in the file.
+
+A gene symbol is in italics, and a protein or a small molecule is upright: the gene `*TP53*` makes p53. `molecules.yaml` keeps each symbol in the style of its species: *TP53* in people, *Trp53* in mice, *eve* in flies, *unc-22* in worms, *CDC28* in yeast, *FLC* in plants and *lacZ* in bacteria. An upright protein that is not in the file is not a fault, because bhb cannot tell it from another word.
+
+`\num{ecoli-length}` prints the value with its unit, 3.9 µm, or the range when the entry has no value. `\num[range]{ecoli-length}` prints the range, 3.0 to 4.8 µm, and `\num[full]{ecoli-length}` prints both. The digits are those of the file, with the decimal mark of the language, so a Vietnamese page has 3,9 µm. The units are those of `\qty`, and the words cell, gene, nucleotide, generation and day, which print as words of the language. On a page of the web the number has its record as its title: the organism, the condition, the range, the method, the source and the grade. The source goes into the works cited of the chapter. In mathematics `\num{}` is the `\qty{}` of the value, so the checks of the units read it.
+
+`bhb check` never uses the network. It compares the identifiers with the tables of `data/pins/`, which `bhb pins` writes from the NCBI Taxonomy (the copy that UniProt serves), UniProt, HGNC and PubChem. After a new entry with an identifier, run `bhb pins`, read the diff and commit it with the entry. `bhb pins --renew` fetches all the records again, for a new edition. The tables hold identifiers and public names, and no sequence.
 
 ### Allowances
 
@@ -220,7 +267,7 @@ A figure program keeps its English labels. A translator puts the labels of a lan
 
 ## The test volume
 
-`testdata/handbook/` is a handbook with one volume, Z0 "Even and Odd". Its two chapters are about the parity of whole numbers and the sums of odd numbers, and between them they use each block kind, each kind of note, each kind of reference, citations, index marks, concepts, both registries, two figure programs, a Lean box from `lean/book.json`, problems of each level with their kinds, answers, solutions and hints, and the front and back matter. Each chapter has its own figure because the opening of every chapter needs one.
+`testdata/handbook/` is a handbook with one volume, Z0 "Even and Odd". Its two chapters are about the parity of whole numbers and the sums of odd numbers, and between them they use each block kind, each kind of note, each kind of reference, citations, index marks, concepts, the registries of concepts, symbols, organisms, molecules and measured numbers, two figure programs, a Lean box from `lean/book.json`, problems of each level with their kinds, answers, solutions and hints, and the front and back matter. Each chapter has its own figure because the opening of every chapter needs one.
 
 `tests/test_z0.py` checks that the volume still uses each form, that `bhb check` finds no fault and no warning in it, and that it builds to a PDF. `scripts/ci.sh` checks and builds it too:
 

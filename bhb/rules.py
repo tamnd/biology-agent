@@ -41,6 +41,9 @@ FAMILIES = (
     ("X", "Code listings"),
     ("K", "Science blocks"),
     ("H", "Safety"),
+    ("T", "Organisms"),
+    ("M", "Molecules"),
+    ("Q", "Measured numbers"),
 )
 
 RULES = (
@@ -211,6 +214,32 @@ RULES = (
          "parts, or water and electricity has `adult=true` (With an adult)"),
     Rule("H003", FAULT, "An activity or a home lab uses nothing from the never list of section 41.6 of "
          "`docs/plan/41-experiments.md` (mains, high voltage, strong acids, pressure vessels and others)"),
+
+    Rule("T001", "fault, warning", "Each entry of `organisms.yaml` has an id, a scientific name, a number of the "
+         "taxonomy (or a note that says why it has none) and only fields that bhb knows, and no two entries are one "
+         "species (fault); the entries are in the order of their ids (warning)"),
+    Rule("T002", FAULT, "The `taxid` of each species is in the pinned extract `data/pins/taxonomy.tsv`, with the same "
+         "name there or with that name in `other_names`"),
+    Rule("T003", FAULT, "Each species in italics in the text is in `organisms.yaml`, and a short form names one "
+         "species"),
+    Rule("T004", FAULT, "The scientific name of a species is in italics in the text"),
+    Rule("T005", WARNING, "A chapter names a species with the name of `organisms.yaml` before it uses an older name"),
+    Rule("M001", "fault, warning", "Each entry of `molecules.yaml` has an id, a kind, a name, a hint and the "
+         "identifiers of its kind, a gene or a protein has a species of `organisms.yaml`, and no two entries have one "
+         "identifier (fault); the entries of a kind are in the order of their ids (warning)"),
+    Rule("M002", FAULT, "Each gene symbol of `molecules.yaml` is in the style of its species, as TP53 in people and "
+         "Trp53 in mice"),
+    Rule("M003", FAULT, "The UniProt accession, the HGNC number and the PubChem number of each molecule are in the "
+         "pinned extracts of `data/pins/`, and agree with its gene, species, length, name and formula"),
+    Rule("M004", FAULT, "Each gene symbol in italics in the text is in `molecules.yaml`, with the same capital "
+         "letters"),
+    Rule("M005", FAULT, "A protein and a small molecule are upright in the text"),
+    Rule("Q001", "fault, warning", "Each entry of `numbers.yaml` has a value or a range, a unit, a method, a year "
+         "and a grade that bhb can read (fault), and a range and a condition (warning)"),
+    Rule("Q002", FAULT, "Each number of `numbers.yaml` has a source in refs/, and a species of `organisms.yaml` or a "
+         "condition that says what was measured"),
+    Rule("Q003", FAULT, "Each `\\num{id}` names an entry of `numbers.yaml`, with no option, `range` or `full`, and "
+         "stands in mathematics only when the entry has a value"),
 )
 
 DOC = "docs/quality.md"
