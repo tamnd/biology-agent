@@ -50,7 +50,7 @@ def test_the_pages_of_z0(site):
     assert "z0/parity/index.html" in names and "z0/odd-sums/index.html" in names
     data = json.loads((site / "volumes.json").read_text())
     z0 = next(v for v in data["volumes"] if v["code"] == "Z0")
-    assert [c["num"] for c in z0["written"]] == [1, 2]
+    assert [c["num"] for c in z0["written"]] == [1, 2, 3, 4]
     assert z0["url"] == "/read/z0/" and z0["files"] == {}
     # the page of the volume: its cover, its state and its contents, and no second contents at the side
     p = page(site, "z0")
@@ -125,9 +125,9 @@ def test_links_go_to_their_pages(site):
 
 def test_the_state_of_a_volume(site):
     z0 = json.loads((site / "volumes.json").read_text())["volumes"][0]
-    assert z0["complete"] and z0["status"] == "Complete, 2 chapters"
+    assert z0["complete"] and z0["status"] == "Complete, 4 chapters"
     shelf = page(site, ".")
-    assert '<li class="book">' in shelf and "Complete, 2 chapters" in shelf
+    assert '<li class="book">' in shelf and "Complete, 4 chapters" in shelf
     # the cover repeats the title link, so the keyboard and a screen reader skip it
     assert 'class="book-cover" href="/read/z0/" tabindex="-1" aria-hidden="true"' in shelf
 

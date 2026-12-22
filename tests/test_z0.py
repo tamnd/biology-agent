@@ -69,12 +69,20 @@ def test_z0_uses_each_form():
         "an activity with an adult": r"^::: lab .*kind=activity[^}]*adult=true",
         "a simulation": r"^::: simulation sim:\S+ \(.+\) \{sim=[a-z0-9-]+[ }]",
         "a simulation with a moving figure": r"^::: simulation sim:\S+ \(.+\) \{sim=[a-z0-9-]+ interactive=[\w-]+\}",
+        "a principle with its scope and its evidence":
+            r'^::: principle prin:\S+ \(.+\) \{scope="[^"]+" evidence=ev:\S+\}$',
+        "a mechanism with numbered steps": r"^::: mechanism mech:\S+ \(.+\)\n1\. .+\n2\. ",
+        "evidence with its control": r"^::: evidence ev:[^\n]*\n(?:(?!^:::$).*\n)*\*Control\.\* ",
+        "a card of a species": r"^::: organism org:\S+ \{organism=[a-z-]+ fig=fig:\S+\}$",
+        "a field activity with a safety block": r"^::: field field:.*hazard=\d[^\n]*\n(?:(?!^:::$).*\n)*::: safety$",
+        "a tree with its data and its figure": r"^::: tree tree:\S+ \(.+\) \{data=[a-z-]+ fig=fig:\S+\}$",
+        "a comparison with an empty first cell": r"^::: compare cmp:\S+ \(.+\)\n\| \| ",
     }
     missing = [name for name, rx in forms.items() if not re.search(rx, t, re.M)]
     assert not missing, missing
     assert glob.glob(os.path.join(VOL, "00-front", "*.md")) and glob.glob(os.path.join(VOL, "99-back", "*.md"))
     assert os.path.exists(os.path.join(ROOT, "lean", "book.json"))
-    assert len(glob.glob(os.path.join(ROOT, "figs", "Z0", "*.py"))) == 2
+    assert len(glob.glob(os.path.join(ROOT, "figs", "Z0", "*.py"))) == 7
     assert os.path.exists(os.path.join(ROOT, "sims", "Z0", "fall", "main.go"))
 
 

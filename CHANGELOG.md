@@ -4,6 +4,17 @@ All notable changes to biology-agent are in this file. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added
+
+- The eight block kinds of biology: `principle`, `mechanism`, `evidence`, `organism`, `case`, `field`, `tree` and `compare`. They have numbers, references, English and Vietnamese words, and a form in the PDF, the EPUB and the web reader.
+- The rules K010 to K017 for these blocks. Evidence with no control or no source, and a principle with no scope, are faults.
+- The attributes `hazard`, `minutes`, `days`, `replicates`, `control` and `people` of a lab, which are printed under its title.
+- Two chapters of biology in the test volume Z0, in English and in Vietnamese: one on the copying of DNA, and one on chromosomes and the great apes.
+
+### Changed
+
+- The rules H001 to H003 also check a field activity, and a safety block can be in it.
+
 ## [0.1.0] - 2026-12-22
 
 ### Added
