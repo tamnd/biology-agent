@@ -73,6 +73,7 @@ Other modules:
 - `school`: `kid`, counters and `dots`, `die`, `ten_frame`, `tally`, `base_ten`, `number_track` and `jumps`, `hundred_square`, `bar` and `compare_bars`, `balance`, `machine` and `machine_box`, `array`, `fraction_strip`, `fraction_circle`, `coordinate_grid`, and the icons `car`, `road`, `apple` and `coin`. Each one takes numbers and draws from them.
 - `linalg`: `parallelogram`, `lattice`, `combination`, `unit_square` (the image of the unit square and its area), `planes_meet` (three planes in depth order, cut to a box, each in its own light tint and with its own outline through `edges`, the meeting set in the accent), `row_reduction` and `complex_plane`.
 - `physics`: the physics kit, described below.
+- `bio`: the biology kit, described below.
 - `mpl`: `setup`, `new`, `save` and `accent` for matplotlib, with the fonts of the book and output that is the same at each run.
 
 The old forms of a program still work: a module with a function `tikz()` that gives back the body of a TikZ picture, or with `draw(base)` that writes `base.pdf` and `base.svg` (or `base.png`) itself. `picture(canvas, w, h)` gives the TikZ of a canvas for a `tikz()` function.
@@ -107,6 +108,38 @@ def block_slope(c):
     ph.force(c, b.center, (0, -1.4), "m g")
     ph.force(c, b.center, 1.4 * s.n, "N")
 ```
+
+## The biology kit
+
+`from bhb.figlib import bio`
+
+The kit draws cells and their parts at true size. The unit of the canvas is the micrometre (`bio.NM` is a nanometre), so all that stands on one canvas has one scale. The sizes are in one table, `bhb/figlib/bio/sizes.py`: each entry has a value, the range, the organism with the condition, and the source (a BioNumbers number or a DOI). An entry of the kind `model` is a choice of the drawing with no source, and its note says why. `bio.size("chloroplast length")` gives a size in micrometres and `bio.source(...)` its source.
+
+| Group | Helpers |
+| --- | --- |
+| Cells | `bacterium` (Escherichia coli, with `flagella=`), `animal_cell` (the sizes of a HeLa cell), `plant_cell` (the middle of a leaf), `yeast` (with a bud, `bud=0` for none) |
+| Parts of a cell | `membrane`, `nucleus`, `envelope` (a piece of the nuclear envelope with its pores), `mitochondrion`, `chloroplast`, `er`, `golgi`, `ribosome` (`kind="70S"` or `"80S"`), `cytoskeleton`, `vesicle` |
+| Labels | `callouts(c, part, size)` puts the labels of a `Part` (or of a dict of names and points) in two columns beside the drawing, with lines that do not cross; `scale_bar(c, at, long)`; `not_to_scale(c, at)` |
+| Shapes | `bhb.figlib.bio.shape`: `blob`, `tube`, `spline`, `offset`, `bend`, `thread`, `mesh` and `Room`, which finds free places in an outline |
+
+Each drawing function takes `at` (the place of the middle), `angle`, `level` and `seed`. Level 1 is an icon, level 2 is for teaching, level 3 is a plate for the full width of a page. The seed sets the uneven lines: the same seed gives the same drawing. The function gives back a `Part` with its outline, its true `size`, the `counts` of what it drew and the `spots`, the places for labels by their English names.
+
+```python
+from bhb.figlib import FULL, bio, figure
+
+
+@figure("c1-animal-cell", size=(FULL, 3.4))
+def animal_cell(c):
+    cell = bio.animal_cell(c, level=2)
+    bio.scale_bar(c, (cell.box[1] - 5, cell.box[2]), 5)
+    bio.callouts(c, cell, (FULL, 3.4))
+```
+
+- A colour means a kind of thing, the same in all volumes: `style.BIO` has DNA (blue), RNA (orange), protein (plum), membrane (brown), energy (dark red), water (light blue), signal (pink), plastid (green) and wall (olive). The colours pass `style.check_series`. No part is told by its colour alone: its shape or its label tells it too.
+- A drawing that is not at true size must say it. In a whole cell the bags of the Golgi apparatus are 2.6 times too thick, because they are too thin to see, and level 1 draws fewer and larger parts. Say it in the caption, or put `not_to_scale` on the drawing.
+- The Vietnamese names are in `bhb/figlib/bio/words.py`, so a figure that uses only labels of the kit needs no sidecar for `bhb figs --lang vi`. An entry of a sidecar comes before them.
+- The outlines of proteins and ribosomes are in `bhb/figlib/bio/data/outlines.json`, each with the code of its structure in the Protein Data Bank. `scripts/trace_protein.py` made them from the coordinates.
+- `Canvas` has three methods for organic shapes: `spline` (a smooth curve; with `real=` its thickness is in the units of the canvas), `shapes` (many outlines in one path) and `stipple` (thousands of dots in a few paths). Each takes `clip=`, a polygon that cuts the drawing.
 
 ## Pictures beside the programs
 
@@ -220,5 +253,6 @@ model: function (v) {
 ## Tools
 
 - `uv sync --extra plots` installs matplotlib for `backend="mpl"`. The TikZ figures need only numpy, Tectonic and poppler (`pdfseparate`, `pdftocairo`; the package `poppler-utils` on Debian and Ubuntu, `poppler` in Homebrew). Without one of them `bhb figs` stops with the name of the program and its package.
-- `uv run python scripts/gallery.py` draws every example of `docs/figures/examples/` into small PNGs in `docs/figures/` and writes [figures/gallery.md](figures/gallery.md).
+- `uv run python scripts/gallery.py` draws every example of `docs/figures/examples/` into small PNGs in `docs/figures/` and writes [figures/gallery.md](figures/gallery.md). With names of example files it draws only those. `uv run python scripts/gallery.py cells --sheet DIR` writes one contact sheet with all the pictures of `cells.py` into DIR and changes nothing else: look at it before a commit.
+- `uv run pytest tests/test_figlib_bio.py` tests the biology kit: the true sizes, the shapes, the levels, the Vietnamese names and that the same input gives the same drawing.
 - `uv run pytest tests/test_figlib.py tests/test_figlib_physics.py` tests the geometry, the depth order, the colour check, the canvas, the kits (the physics kit too), the records and F003.

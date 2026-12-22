@@ -4,6 +4,18 @@ All notable changes to biology-agent are in this file. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added
+
+- `bhb.figlib.bio`, the biology kit: a bacterium, an animal cell, a plant cell, a yeast cell, the membrane, the nucleus and its envelope, the mitochondrion, the chloroplast, the endoplasmic reticulum, the Golgi apparatus, the ribosome and the cytoskeleton, each at three levels of detail and at true size. The sizes are in one table with their sources. The labels have Vietnamese names in the library.
+- `style.BIO`, the colours of the biology kit, one for each kind of thing, checked for colour-blind readers.
+- `Canvas.spline`, `Canvas.shapes` and `Canvas.stipple` for organic shapes, with a line thickness in the units of the drawing and a clip.
+- `scripts/gallery.py` takes the names of example files, and `--sheet DIR` writes a contact sheet.
+- `scripts/trace_protein.py`, which traces the outlines of proteins and ribosomes from their coordinates.
+
+### Changed
+
+- The hash of the figure library covers its subpackages and their data, so each figure of `bhb.figlib` is drawn again once.
+
 ## [0.1.0] - 2026-12-22
 
 ### Added
