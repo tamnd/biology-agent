@@ -89,6 +89,233 @@ def space(c):
     c.point((0, 0, 0), "O")
 ```
 
+## bodies.py
+
+Gallery: the biology kit, whole bodies at true size, each at three levels of detail.
+
+### gallery-person-levels
+
+A person as a silhouette, as a body and with the main organs.
+
+![gallery-person-levels](gallery-person-levels.png)
+
+```python
+@figure("gallery-person-levels", size=(FULL, 2.6), panels=3, share=False)
+def person_levels(*panels):
+    three(panels, bio.person, 5e5)
+```
+
+### gallery-mouse-levels
+
+A house mouse from the side.
+
+![gallery-mouse-levels](gallery-mouse-levels.png)
+
+```python
+@figure("gallery-mouse-levels", size=(FULL, 0.9), panels=3, share=False)
+def mouse_levels(*panels):
+    three(panels, bio.mouse, 2e4)
+```
+
+### gallery-fly-levels
+
+A female fruit fly from above.
+
+![gallery-fly-levels](gallery-fly-levels.png)
+
+```python
+@figure("gallery-fly-levels", size=(FULL, 1.7), panels=3, share=False)
+def fly_levels(*panels):
+    three(panels, bio.fly, 1e3)
+```
+
+### gallery-worm-levels
+
+The worm Caenorhabditis elegans from the side.
+
+![gallery-worm-levels](gallery-worm-levels.png)
+
+```python
+@figure("gallery-worm-levels", size=(FULL, 0.9), panels=3, share=False)
+def worm_levels(*panels):
+    three(panels, bio.worm, 200)
+```
+
+### gallery-fish-levels
+
+A zebrafish from the side.
+
+![gallery-fish-levels](gallery-fish-levels.png)
+
+```python
+@figure("gallery-fish-levels", size=(FULL, 0.9), panels=3, share=False)
+def fish_levels(*panels):
+    three(panels, bio.fish, 5e3)
+```
+
+### gallery-frog-levels
+
+The clawed frog Xenopus laevis from above.
+
+![gallery-frog-levels](gallery-frog-levels.png)
+
+```python
+@figure("gallery-frog-levels", size=(FULL, 1.8), panels=3, share=False)
+def frog_levels(*panels):
+    three(panels, bio.frog, 2e4)
+```
+
+### gallery-flower-levels
+
+A flower of thale cress, cut open along its middle.
+
+![gallery-flower-levels](gallery-flower-levels.png)
+
+```python
+@figure("gallery-flower-levels", size=(FULL, 2.0), panels=3, share=False)
+def flower_levels(*panels):
+    three(panels, bio.flower, 1e3)
+```
+
+### gallery-seed-levels
+
+A bean: whole, and opened to show the young plant on one of its two seed leaves.
+
+![gallery-seed-levels](gallery-seed-levels.png)
+
+```python
+@figure("gallery-seed-levels", size=(FULL, 1.4), panels=3, share=False)
+def seed_levels(*panels):
+    three(panels, bio.seed, 5e3)
+```
+
+### gallery-person
+
+A person with the labels of the outer parts.
+
+![gallery-person](gallery-person.png)
+
+```python
+@figure("gallery-person", size=(HALF, 3.5))
+def person(c):
+    plate(c, bio.person(c, level=2), HALF, 3.5, 5e5)
+```
+
+### gallery-person-organs
+
+The main organs of a person.
+
+![gallery-person-organs](gallery-person-organs.png)
+
+```python
+@figure("gallery-person-organs", size=(FULL, 3.5))
+def person_organs(c):
+    plate(c, bio.person(c, level=3), FULL, 3.5, 5e5)
+```
+
+### gallery-mouse
+
+A mouse with its labels.
+
+![gallery-mouse](gallery-mouse.png)
+
+```python
+@figure("gallery-mouse", size=(FULL, 2.0))
+def mouse(c):
+    plate(c, bio.mouse(c, level=3), FULL, 2.0, 2e4, sides={"front leg": "left"})
+```
+
+### gallery-fly
+
+A fruit fly with its labels.
+
+![gallery-fly](gallery-fly.png)
+
+```python
+@figure("gallery-fly", size=(FULL, 2.6))
+def fly(c):
+    plate(c, bio.fly(c, level=3), FULL, 2.6, 1e3)
+```
+
+### gallery-worm
+
+A grown worm with its gut, its gonad and its eggs.
+
+![gallery-worm](gallery-worm.png)
+
+```python
+@figure("gallery-worm", size=(FULL, 1.8))
+def worm(c):
+    plate(c, bio.worm(c, level=3), FULL, 1.8, 200)
+```
+
+### gallery-fish
+
+A zebrafish with its labels.
+
+![gallery-fish](gallery-fish.png)
+
+```python
+@figure("gallery-fish", size=(FULL, 1.9))
+def fish(c):
+    plate(c, bio.fish(c, level=3), FULL, 1.9, 5e3)
+```
+
+### gallery-frog
+
+A frog with its labels.
+
+![gallery-frog](gallery-frog.png)
+
+```python
+@figure("gallery-frog", size=(FULL, 2.6))
+def frog(c):
+    plate(c, bio.frog(c, level=3), FULL, 2.6, 2e4)
+```
+
+### gallery-flower
+
+A flower with its labels.
+
+![gallery-flower](gallery-flower.png)
+
+```python
+@figure("gallery-flower", size=(FULL, 2.8))
+def flower(c):
+    plate(c, bio.flower(c, level=3), FULL, 2.8, 1e3)
+```
+
+### gallery-seed
+
+A bean with its labels.
+
+![gallery-seed](gallery-seed.png)
+
+```python
+@figure("gallery-seed", size=(FULL, 1.8))
+def seed(c):
+    plate(c, bio.seed(c, level=3), FULL, 1.8, 5e3)
+```
+
+### gallery-bodies-one-scale
+
+The bodies of a frog, a mouse, a bean, a zebrafish and a flower at one scale.
+
+![gallery-bodies-one-scale](gallery-bodies-one-scale.png)
+
+```python
+@figure("gallery-bodies-one-scale", size=(FULL, 1.7))
+def one_scale(c):
+    x = 0.0
+    for draw, name in ((bio.frog, "frog"), (bio.mouse, "mouse"), (bio.fish, "zebrafish"), (bio.seed, "bean"),
+                       (bio.flower, "flower")):
+        x0, x1, y0, _ = draw(Canvas(), level=2).box
+        draw(c, (x - x0, -y0), level=2)
+        c.text((x + (x1 - x0) / 2, 0), name, pos="below")
+        x += x1 - x0 + (1.6e4 if x1 - x0 > 1e5 else 5e4)
+    bio.scale_bar(c, (x - 1.4e5, 1e5), 5e4)
+```
+
 ## cells.py
 
 Gallery: the biology kit, cells and their parts at true size, each at three levels of detail.
@@ -1113,4 +1340,273 @@ def grid_icons(a, b):
     s.apple(b, (4.2, 0.2), s=1.0)
     s.coin(b, (5.6, 0.2), s=1.0, value="5")
     b.caption = "icons"
+```
+
+## tissues.py
+
+Gallery: the biology kit, tissues, nerve and muscle, blood vessels and blood cells at true size.
+
+### gallery-epithelium-levels
+
+The lining of the small intestine.
+
+![gallery-epithelium-levels](gallery-epithelium-levels.png)
+
+```python
+@figure("gallery-epithelium-levels", size=(FULL, 2.0), panels=3, share=False)
+def epithelium_levels(*panels):
+    three(panels, bio.epithelium, 10)
+```
+
+### gallery-neuron-levels
+
+A motor neuron. The two strokes on the axon say that a piece is left out.
+
+![gallery-neuron-levels](gallery-neuron-levels.png)
+
+```python
+@figure("gallery-neuron-levels", size=(FULL, 1.6), panels=3, share=False)
+def neuron_levels(*panels):
+    three(panels, bio.neuron, 50)
+```
+
+### gallery-synapse-levels
+
+The end of an axon on a spine of a dendrite.
+
+![gallery-synapse-levels](gallery-synapse-levels.png)
+
+```python
+@figure("gallery-synapse-levels", size=(FULL, 1.3), panels=3, share=False)
+def synapse_levels(*panels):
+    three(panels, bio.synapse, 0.5, drop=0.03)
+```
+
+### gallery-synaptic-cleft-levels
+
+The place where the vesicles open.
+
+![gallery-synaptic-cleft-levels](gallery-synaptic-cleft-levels.png)
+
+```python
+@figure("gallery-synaptic-cleft-levels", size=(FULL, 1.8), panels=3, share=False)
+def synaptic_cleft_levels(*panels):
+    three(panels, bio.synaptic_cleft, 50 * NM)
+```
+
+### gallery-sarcomere-levels
+
+One sarcomere between two Z discs.
+
+![gallery-sarcomere-levels](gallery-sarcomere-levels.png)
+
+```python
+@figure("gallery-sarcomere-levels", size=(FULL, 3.3), panels=3, cols=1, share=False)
+def sarcomere_levels(*panels):
+    three(panels, bio.sarcomere, 0.5, drop=0.015)
+```
+
+### gallery-muscle-fibre-levels
+
+A fibre of skeletal muscle with its stripes.
+
+![gallery-muscle-fibre-levels](gallery-muscle-fibre-levels.png)
+
+```python
+@figure("gallery-muscle-fibre-levels", size=(FULL, 1.2), panels=3, share=False)
+def muscle_fibre_levels(*panels):
+    three(panels, bio.muscle_fibre, 20)
+```
+
+### gallery-vessel-levels
+
+An artery, cut across.
+
+![gallery-vessel-levels](gallery-vessel-levels.png)
+
+```python
+@figure("gallery-vessel-levels", size=(FULL, 1.9), panels=3, share=False)
+def vessel_levels(*panels):
+    three(panels, bio.vessel, 2e3)
+```
+
+### gallery-capillary-levels
+
+A capillary with a red blood cell.
+
+![gallery-capillary-levels](gallery-capillary-levels.png)
+
+```python
+@figure("gallery-capillary-levels", size=(FULL, 1.9), panels=3, share=False)
+def capillary_levels(*panels):
+    three(panels, bio.vessel, 5, kind="capillary")
+```
+
+### gallery-blood-cells-levels
+
+The cells of the blood at one scale, each at three levels of detail.
+
+![gallery-blood-cells-levels](gallery-blood-cells-levels.png)
+
+```python
+@figure("gallery-blood-cells-levels", size=(FULL, 2.2))
+def blood_cells_levels(c):
+    for level in (1, 2, 3):
+        y = -12.5 * level
+        bio.red_cell(c, (0, y), level=level)
+        bio.red_cell(c, (9.5, y), level=level, side=True)
+        for i, kind in enumerate(("neutrophil", "eosinophil", "basophil", "lymphocyte", "monocyte")):
+            bio.white_cell(c, (20 + 11 * i, y), level=level, kind=kind)
+        bio.platelet(c, (73, y), level=level)
+        bio.platelet(c, (78, y), level=level, side=True)
+    bio.scale_bar(c, (70, -46), 10)
+```
+
+### gallery-epithelium
+
+The lining of the small intestine with all its labels.
+
+![gallery-epithelium](gallery-epithelium.png)
+
+```python
+@figure("gallery-epithelium", size=(FULL, 3.0))
+def epithelium(c):
+    plate(c, bio.epithelium(c, level=3), 3.0, 10)
+```
+
+### gallery-neuron
+
+A motor neuron with its labels.
+
+![gallery-neuron](gallery-neuron.png)
+
+```python
+@figure("gallery-neuron", size=(FULL, 2.4))
+def neuron(c):
+    plate(c, bio.neuron(c, level=2), 2.4, 50)
+```
+
+### gallery-synapse
+
+A synapse with its labels.
+
+![gallery-synapse](gallery-synapse.png)
+
+```python
+@figure("gallery-synapse", size=(FULL, 2.2))
+def synapse(c):
+    plate(c, bio.synapse(c, level=3), 2.2, 0.5)
+```
+
+### gallery-synaptic-cleft
+
+The transmitter leaves a vesicle and reaches the receptors.
+
+![gallery-synaptic-cleft](gallery-synaptic-cleft.png)
+
+```python
+@figure("gallery-synaptic-cleft", size=(FULL, 2.2))
+def synaptic_cleft(c):
+    plate(c, bio.synaptic_cleft(c, level=3), 2.2, 50 * NM)
+```
+
+### gallery-sarcomere
+
+The filaments of a sarcomere.
+
+![gallery-sarcomere](gallery-sarcomere.png)
+
+```python
+@figure("gallery-sarcomere", size=(FULL, 1.3))
+def sarcomere(c):
+    plate(c, bio.sarcomere(c, level=3, rows=4), 1.3, 0.5)
+```
+
+### gallery-sliding-filaments
+
+The filaments slide past each other: the I bands get shorter, the A band does not.
+
+![gallery-sliding-filaments](gallery-sliding-filaments.png)
+
+```python
+@figure("gallery-sliding-filaments", size=(FULL, 2.9), panels=2, cols=1)
+def sliding_filaments(a, b):
+    for c, long, words in ((a, 2.6, "at rest"), (b, 2.1, "shortened")):
+        p = bio.sarcomere(c, level=2, long=long, rows=4, bands=True)
+        c.caption = words
+        assert p.size[0] > long
+    bio.scale_bar(b, (1.0, -0.2), 0.5)
+```
+
+### gallery-muscle-fibre
+
+A muscle fibre with a capillary on it.
+
+![gallery-muscle-fibre](gallery-muscle-fibre.png)
+
+```python
+@figure("gallery-muscle-fibre", size=(FULL, 1.9))
+def muscle_fibre(c):
+    plate(c, bio.muscle_fibre(c, level=3), 1.9, 20)
+```
+
+### gallery-artery
+
+The wall of an artery.
+
+![gallery-artery](gallery-artery.png)
+
+```python
+@figure("gallery-artery", size=(FULL, 2.8))
+def artery(c):
+    plate(c, bio.vessel(c, level=3), 2.8, 2e3)
+```
+
+### gallery-capillary
+
+The wall of a capillary.
+
+![gallery-capillary](gallery-capillary.png)
+
+```python
+@figure("gallery-capillary", size=(FULL, 2.2))
+def capillary(c):
+    plate(c, bio.vessel(c, level=3, kind="capillary"), 2.2, 5)
+```
+
+### gallery-artery-vein
+
+An artery and a vein at one scale.
+
+![gallery-artery-vein](gallery-artery-vein.png)
+
+```python
+@figure("gallery-artery-vein", size=(FULL, 2.2))
+def artery_vein(c):
+    a = bio.vessel(c, level=2)
+    v = bio.vessel(c, (9.5e3, 0), level=2, kind="vein")
+    for p, name in ((a, "artery"), (v, "vein")):
+        c.text((p.centre[0], a.box[2]), name, pos="below")
+    bio.scale_bar(c, (a.box[1] - 5e2, a.box[2] - 3e2), 2e3)
+```
+
+### gallery-blood-cells
+
+The cells of human blood and a red cell of a frog, at one scale.
+
+![gallery-blood-cells](gallery-blood-cells.png)
+
+```python
+@figure("gallery-blood-cells", size=(FULL, 2.1))
+def blood_cells(c):
+    cells = ((bio.red_cell, "red blood cell", {}), (bio.red_cell, "frog red cell", {"kind": "frog"}),
+             (bio.platelet, "platelet", {}), (bio.white_cell, "lymphocyte", {"kind": "lymphocyte", "level": 3}),
+             *((bio.white_cell, kind, {"kind": kind, "level": 3})
+               for kind in ("neutrophil", "eosinophil", "basophil", "monocyte")))
+    for i, (draw, name, kw) in enumerate(cells):
+        x, y = 25 * (i % 4), -19 * (i // 4)
+        p = draw(c, (x, y), **kw)
+        c.text((x, y - 11), name, pos="above")
+        assert p.size[0] < 20
+    bio.scale_bar(c, (75 - 5, -34), 10)
 ```

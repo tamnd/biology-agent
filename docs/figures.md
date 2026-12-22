@@ -114,14 +114,17 @@ def block_slope(c):
 
 `from bhb.figlib import bio`
 
-The kit draws cells and their parts at true size. The unit of the canvas is the micrometre (`bio.NM` is a nanometre), so all that stands on one canvas has one scale. The sizes are in one table, `bhb/figlib/bio/sizes.py`: each entry has a value, the range, the organism with the condition, and the source (a BioNumbers number or a DOI). An entry of the kind `model` is a choice of the drawing with no source, and its note says why. `bio.size("chloroplast length")` gives a size in micrometres and `bio.source(...)` its source.
+The kit draws cells and their parts, tissues and whole bodies at true size. The unit of the canvas is the micrometre (`bio.NM` is a nanometre), so all that stands on one canvas has one scale. The sizes are in one table, `bhb/figlib/bio/sizes.py`: each entry has a value, the range, the organism with the condition, and the source (a BioNumbers number, a DOI or a stable page). An entry of the kind `model` is a choice of the drawing with no source, and its note says why. `bio.size("chloroplast length")` gives a size in micrometres and `bio.source(...)` its source.
 
 | Group | Helpers |
 | --- | --- |
 | Cells | `bacterium` (Escherichia coli, with `flagella=`), `animal_cell` (the sizes of a HeLa cell), `plant_cell` (the middle of a leaf), `yeast` (with a bud, `bud=0` for none) |
 | Parts of a cell | `membrane`, `nucleus`, `envelope` (a piece of the nuclear envelope with its pores), `mitochondrion`, `chloroplast`, `er`, `golgi`, `ribosome` (`kind="70S"` or `"80S"`), `cytoskeleton`, `vesicle` |
+| Tissues | `epithelium` (the lining of the small intestine, `cells=`), `neuron` (a motor neuron, `sheaths=`), `synapse`, `synaptic_cleft` (`long=`), `sarcomere` (`long=`, `rows=`, `bands=True` for the names of the bands), `muscle_fibre` (`long=`), `vessel` (`kind="artery"`, `"vein"` or `"capillary"`) |
+| Blood cells | `red_cell` (`kind="human"` or `"frog"`, `side=True` for the view from the side), `white_cell` (`kind="neutrophil"`, `"eosinophil"`, `"basophil"`, `"lymphocyte"` or `"monocyte"`), `platelet` (`side=`) |
+| Bodies | `person` (level 3 shows the organs), `mouse`, `fly` (Drosophila melanogaster), `worm` (Caenorhabditis elegans), `fish` (a zebrafish), `frog` (Xenopus laevis), `flower` (Arabidopsis thaliana, cut open), `seed` (a kidney bean, cut open). Level 1 is the plain outline |
 | Labels | `callouts(c, part, size)` puts the labels of a `Part` (or of a dict of names and points) in two columns beside the drawing, with lines that do not cross; `scale_bar(c, at, long)`; `not_to_scale(c, at)` |
-| Shapes | `bhb.figlib.bio.shape`: `blob`, `tube`, `spline`, `offset`, `bend`, `thread`, `mesh` and `Room`, which finds free places in an outline |
+| Shapes | `bhb.figlib.bio.shape`: `blob`, `tube`, `spline`, `offset`, `bend`, `thread`, `mesh`, `union` (one outline round shapes that overlap) and `Room`, which finds free places in an outline |
 
 Each drawing function takes `at` (the place of the middle), `angle`, `level` and `seed`. Level 1 is an icon, level 2 is for teaching, level 3 is a plate for the full width of a page. The seed sets the uneven lines: the same seed gives the same drawing. The function gives back a `Part` with its outline, its true `size`, the `counts` of what it drew and the `spots`, the places for labels by their English names.
 
@@ -138,6 +141,8 @@ def animal_cell(c):
 
 - A colour means a kind of thing, the same in all volumes: `style.BIO` has DNA (blue), RNA (orange), protein (plum), membrane (brown), energy (dark red), water (light blue), signal (pink), plastid (green) and wall (olive). The colours pass `style.check_series`. No part is told by its colour alone: its shape or its label tells it too.
 - A drawing that is not at true size must say it. In a whole cell the bags of the Golgi apparatus are 2.6 times too thick, because they are too thin to see, and level 1 draws fewer and larger parts. Say it in the caption, or put `not_to_scale` on the drawing.
+- A body or a tissue has units from nanometres to metres on the same canvas: a person is 1.7e6 long. `scale_bar` writes its length in the unit that fits.
+- The bodies are drawn from their proportions in `bodies.py`; no silhouette is copied. The person has the neutral colour of the family `membrane`.
 - The Vietnamese names are in `bhb/figlib/bio/words.py`, so a figure that uses only labels of the kit needs no sidecar for `bhb figs --lang vi`. An entry of a sidecar comes before them.
 - The outlines of proteins and ribosomes are in `bhb/figlib/bio/data/outlines.json`, each with the code of its structure in the Protein Data Bank. `scripts/trace_protein.py` made them from the coordinates.
 - `Canvas` has three methods for organic shapes: `spline` (a smooth curve; with `real=` its thickness is in the units of the canvas), `shapes` (many outlines in one path) and `stipple` (thousands of dots in a few paths). Each takes `clip=`, a polygon that cuts the drawing.
@@ -175,8 +180,13 @@ def dna(c):
 
 These points need a decision or a check. Take a point out of the list when it is settled.
 
-- Two sizes have no source and are marked `model` in `sizes.py`: the width of the vacuole of yeast, and the width of the nucleus of a leaf cell. The length of a pilus is a `model` too, because its source gives only the width.
+- These sizes of cells have no source of their own and are marked `model` in `sizes.py`: the width of the vacuole of yeast, the width of the nucleus of a leaf cell, and the length of a pilus, because its source gives only the width.
+- These sizes of tissues and bodies are marked `model`. No source was opened for the wing of the fly, the flower, the nucleus of the enterocyte, the width of a dendrite, the width, the spacing and the rows of heads of the thick filament, the width of a myofibril and the width of a human muscle fibre. A source gives only a limit or another quantity for the length of the zebrafish, the width of the enterocyte, the axon terminal, the length of the sarcomere, the eosinophil and the basophil. A chapter that states one of these numbers must find its own source.
+- The sizes of the artery, the vein and the capillary are typical values of a textbook table, not measurements.
+- Inside a body only the whole length (and the width where the table has it) is a measured size. The proportions of the parts and the organs are a choice of the drawing.
+- Some parts are larger than they are, or fewer: the cells in the wall of an artery and a vein, the small vessels in that wall, the myofibrils at the end of a muscle fibre, and the nodes of Ranvier. The axon of `neuron` is cut short at the double strokes, and its dendrites are short. The caption must say it.
 - In a whole cell the bags of the Golgi apparatus are 2.6 times too thick, and level 1 of `golgi` draws them twice as thick as they are. The caption of a figure that uses them must say it.
+- The label `ovary` means the ovary of a flower (bầu nhuỵ). The glossary has only the ovary of an animal (buồng trứng), so a figure of an animal needs an entry in its sidecar.
 - The Vietnamese names under "not in the glossary yet" in `words.py` need a check by a translator, and then an entry in the glossary of the handbook.
 - All bonds of `structure` have one length, as in the drawings of a chemist. Only `balls` shows the true lengths. The places of its atoms come from the force field MMFF94 of RDKit, except for O2 and CO2, which have the measured lengths.
 - The bend of a DNA line in the gallery is a choice of the picture, not a measured shape.
