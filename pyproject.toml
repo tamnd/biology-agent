@@ -1,6 +1,6 @@
 [project]
 name = "bhb"
-version = "0.2.0"
+version = "0.2.1"
 description = "The builder of Biology 3.0: checks the source of the handbook and writes its volumes as PDF and EPUB"
 readme = "README.md"
 requires-python = ">=3.14"
