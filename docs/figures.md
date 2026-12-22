@@ -141,6 +141,14 @@ def animal_cell(c):
 - The outlines of proteins and ribosomes are in `bhb/figlib/bio/data/outlines.json`, each with the code of its structure in the Protein Data Bank. `scripts/trace_protein.py` made them from the coordinates.
 - `Canvas` has three methods for organic shapes: `spline` (a smooth curve; with `real=` its thickness is in the units of the canvas), `shapes` (many outlines in one path) and `stipple` (thousands of dots in a few paths). Each takes `clip=`, a polygon that cuts the drawing.
 
+### Open points of the biology kit
+
+These points need a decision or a check. Take a point out of the list when it is settled.
+
+- Two sizes have no source and are marked `model` in `sizes.py`: the width of the vacuole of yeast, and the width of the nucleus of a leaf cell. The length of a pilus is a `model` too, because its source gives only the width.
+- In a whole cell the bags of the Golgi apparatus are 2.6 times too thick, and level 1 of `golgi` draws them twice as thick as they are. The caption of a figure that uses them must say it.
+- The Vietnamese names under "not in the glossary yet" in `words.py` need a check by a translator, and then an entry in the glossary of the handbook.
+
 ## Pictures beside the programs
 
 `bhb figs` compiles the TikZ figures of a volume in one Tectonic run, cuts the pages apart and converts each to SVG. The PDF and the SVG for the build stay in `.cache/figs/<code>/`, which is not committed. The picture for readers of the repository is `figs/<code>/<name>.svg`, beside the program; a figure of the decorator form gives one SVG for each figure. The SVG is small (numbers rounded to 1/100 pt, no blank space) and the same at each run, so a commit shows only real changes. A `draw(base)` program that makes only a PNG gets `figs/<code>/<name>.png` beside it.
