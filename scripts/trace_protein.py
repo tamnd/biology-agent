@@ -52,6 +52,11 @@ def read(folder: str, code: str) -> Atoms:
     return read_pdb(open(os.path.join(folder, f"opm-{code.lower()}.pdb")).read())
 
 
+def unquote(t: str) -> str:
+    """A word of a CIF file without its quotes; the mark of a sugar atom, as in "C1'", stays."""
+    return t[1:-1] if len(t) > 1 and t[0] == t[-1] and t[0] in "'\"" else t
+
+
 def read_cif(text: str) -> Atoms:
     a = text.index("_atom_site.group_PDB")
     head = re.match(r"(?:_atom_site\.\S+\s*\n)+", text[a:]).group(0)
@@ -60,7 +65,7 @@ def read_cif(text: str) -> Atoms:
     for line in text[a + len(head):].split("\n"):
         if not line.startswith(("ATOM", "HETATM")):
             break
-        w = line.split() if "'" not in line and '"' not in line else [t.strip("'\"") for t in TOKEN.findall(line)]
+        w = line.split() if "'" not in line and '"' not in line else [unquote(t) for t in TOKEN.findall(line)]
         if w[keys["type_symbol"]] == "H" or w[keys["label_comp_id"]] in ("HOH", "MG", "K", "ZN", "NA"):
             continue
         if w[keys["label_alt_id"]] not in (".", "?", "A") or w[keys["pdbx_PDB_model_num"]] != "1":
@@ -304,6 +309,58 @@ def protein(code, title, source, groups=None, px=0.8, soft=1.7, turns=(), keep=N
     return go
 
 
+def middle(a, chain, *nums, name=None) -> np.ndarray:
+    """The middle of some residues of a chain (of the whole chain without numbers)."""
+    m = np.isin(a.chain, list(chain)) & (np.isin(a.num, nums) if nums else True)
+    if name is not None:
+        m = m & (a.name == name)
+    return a.xyz[m].mean(axis=0)
+
+
+def axis(a, one, two) -> np.ndarray:
+    """The axis of the turn that puts chain `one` on its copy `two`."""
+    p, q = ({(n, t): v for n, t, v in zip(a.num[a.chain == c], a.name[a.chain == c], a.xyz[a.chain == c], strict=True)}
+            for c in (one, two))
+    keys = [k for k in p if k in q]
+    x, y = np.array([p[k] for k in keys]), np.array([q[k] for k in keys])
+    u, _, v = np.linalg.svd((x - x.mean(axis=0)).T @ (y - y.mean(axis=0)))
+    r = v.T @ np.diag([1, 1, np.linalg.det(v.T @ u.T)]) @ u.T
+    w, e = np.linalg.eig(r)
+    return np.real(e[:, np.argmin(abs(w - 1))])
+
+
+def down(n, right) -> np.ndarray:
+    """The view with the axis n toward the reader."""
+    n = n / np.linalg.norm(n)
+    x = right - np.dot(right, n) * n
+    x /= np.linalg.norm(x)
+    return np.stack([x, np.cross(n, x), n])
+
+
+def with_het(*names):
+    return lambda a: np.isin(a.res, [*PROTEIN, *names])
+
+
+def haem(chains):
+    return lambda a: np.isin(a.chain, list(chains)) & (a.res != "HEM")
+
+
+def along_cleft(a) -> np.ndarray:
+    """Lysozyme with the cleft at the top, seen along the cleft: from the place of the first sugar (residue 101) to that
+    of the sixth (residue 37)."""
+    up = middle(a, "A", 35, 52) - middle(a, "A")
+    return frame(up, np.cross(up, middle(a, "A", 101) - middle(a, "A", 37)))
+
+
+def rubisco_view(a) -> np.ndarray:
+    """Along the axis of the turn of 90 degrees: of the turns from one large chain to the others, it is the one that
+    keeps the most copies at the same height."""
+    mid = {c: middle(a, c) for c in "LBEHKORV"}
+    best = min((axis(a, "L", c) for c in "BEHKORV"),
+               key=lambda n: np.ptp(np.abs([np.dot(v - a.xyz.mean(axis=0), n) for v in mid.values()])))
+    return down(best, mid["L"] - a.xyz.mean(axis=0))
+
+
 def _mrna(a, ent, e=53):
     q = a.xyz[(ent == e) & (a.name == "P")]
     return q[-1] - q[0]
@@ -347,6 +404,55 @@ TRACES = {
         "6ZPO", "the ATP synthase of cattle mitochondria", "PDB 6ZPO, doi 10.1073/pnas.2013998117",
         groups={"alpha": "ABC", "beta": "DEF", "rotor": "GHIKLMNOPQRJ", "stator": "Sbdhaefgjk8"}, px=1.2, soft=2.4,
         tol=0.5, least=60, deep=9, turns=(("z", 150),)),
+    # ---------------------------------------------------------------- proteins in water, for bhb.figlib.mol
+    "haemoglobin": protein(
+        "2HHB", "human haemoglobin without oxygen, seen along its axis of symmetry", "PDB 2HHB, doi"
+        " 10.1016/0022-2836(84)90472-8", keep=with_het("HEM"), view=lambda a: down(axis(a, "A", "C"), middle(a, "A")
+                                                                                  - middle(a, "D")),
+        groups={"alpha 1": haem("A"), "alpha 2": haem("C"), "beta 1": haem("B"), "beta 2": haem("D"),
+                "haem": lambda a: a.res == "HEM"}, least=12),
+    "insulin": protein("4INS", "insulin of the pig, one molecule", "PDB 4INS", groups={"A chain": "A", "B chain": "B"},
+                       px=0.6, soft=1.2, least=12),
+    "lysozyme": protein(
+        "1LYZ", "lysozyme of the white of the hen egg, with the cleft for the sugar chain at the top", "PDB 1LYZ, doi"
+        " 10.1016/0022-2836(74)90598-1", px=0.6, soft=1.2, least=12,
+        view=lambda a: along_cleft(a)),
+    "antibody": protein("1IGT", "an antibody of the mouse, IgG2a", "PDB 1IGT, doi 10.1021/bi962514+",
+                        groups={"heavy": "BD", "light": "AC"},
+                        view=lambda a: frame(middle(a, "AC") - middle(a, "BD", *range(250, 474)),
+                                             middle(a, "A") - middle(a, "C"))),
+    "green fluorescent protein": protein("1EMA", "the green fluorescent protein of the jellyfish Aequorea victoria",
+                                         "PDB 1EMA", px=0.6, soft=1.2, least=12, turns=(("z", 90),)),
+    "collagen": protein("1CAG", "a piece of a collagen helix, three chains", "PDB 1CAG", px=0.5, soft=0.8, least=5,
+                        keep=with_het("HYP")),
+    "rubisco": protein(
+        "1RCX", "rubisco of spinach, eight large and eight small chains, seen along its axis of symmetry",
+        "PDB 1RCX, doi 10.1006/jmbi.1996.0738", px=1.0, soft=2.2, tol=0.5, least=50, view=lambda a: rubisco_view(a),
+        groups={**{f"large {i + 1}": c for i, c in enumerate("LBEHKORV")},
+                **{f"small {i + 1}": c for i, c in enumerate("SCFIMPTW")}}),
+    "nucleosome": protein(
+        "1AOI", "a nucleosome: 146 base pairs of DNA round eight histones", "PDB 1AOI, doi 10.1038/38444",
+        groups={"DNA": "IJ", "H3": "AE", "H4": "BF", "H2A": "CG", "H2B": "DH"}, px=1.0, soft=1.8, tol=0.5,
+        # without the tails of the first H3, which lie on the next nucleosome of the crystal
+        keep=lambda a: with_het("DA", "DC", "DG", "DT")(a) & ~(np.isin(a.chain, ["A", "E"]) & (a.num < 38)),
+        view=lambda a: down(principal(a.xyz[np.isin(a.chain, ["I", "J"])])[2],
+                            np.cross(middle(a, "I", 73) - middle(a, "ABCDEFGH"),
+                                     principal(a.xyz[np.isin(a.chain, ["I", "J"])])[2]))),
+    "tubulin": protein("1JFF", "tubulin of cattle, a pair of an alpha and a beta chain", "PDB 1JFF, doi"
+                       " 10.1006/jmbi.2001.5077", groups={"alpha": "A", "beta": "B"},
+                       view=lambda a: frame(principal(a.xyz)[1], middle(a, "B") - middle(a, "A"))),
+    "actin": protein("6DJM", "four subunits of an actin filament of the rabbit", "PDB 6DJM, doi"
+                     " 10.1073/pnas.1807028115", groups={"1": "A", "2": "B", "3": "C", "4": "D"}),
+    "myosin": protein("1B7T", "the head of a myosin of the scallop with its two light chains", "PDB 1B7T, doi"
+                      " 10.1016/S0092-8674(00)80756-4", groups={"heavy": "A", "light 1": "Y", "light 2": "Z"}, px=1.0,
+                      soft=1.9),
+    "transfer RNA": protein(
+        "1EHZ", "the transfer RNA for phenylalanine of yeast", "PDB 1EHZ, doi 10.1017/S1355838200000364",
+        px=0.6, soft=1.2, least=12,
+        keep=lambda a: a.num <= 76, groups={"transfer RNA": lambda a: ~np.isin(a.num, [34, 35, 36, 74, 75, 76]),
+                                            "anticodon": lambda a: np.isin(a.num, [34, 35, 36]),
+                                            "acceptor end": lambda a: np.isin(a.num, [74, 75, 76])},
+        view=lambda a: frame(middle(a, "A", 56) - middle(a, "A", 35), middle(a, "A", 76) - middle(a, "A", 56))),
     "porin": membrane_protein("2OMF", "the porin OmpF of the outer membrane of Escherichia coli",
                               "PDB 2OMF"),
 }

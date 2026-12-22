@@ -167,6 +167,24 @@ def area(pts) -> float:
     return float((x * np.roll(y, -1) - np.roll(x, -1) * y).sum() / 2)
 
 
+def hull(pts) -> np.ndarray:
+    """The convex hull, counterclockwise."""
+    p = sorted(map(tuple, np.asarray(pts, float)))
+
+    def turns(a, b, v):
+        return (b[0] - a[0]) * (v[1] - a[1]) - (b[1] - a[1]) * (v[0] - a[0]) > 0
+
+    def half(q):
+        out = []
+        for v in q:
+            while len(out) > 1 and not turns(out[-2], out[-1], v):
+                out.pop()
+            out.append(v)
+        return out[:-1]
+
+    return np.array(half(p) + half(p[::-1]))
+
+
 def centroid(pts) -> np.ndarray:
     x, y = np.asarray(pts, float).T
     k = x * np.roll(y, -1) - np.roll(x, -1) * y

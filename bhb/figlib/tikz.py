@@ -81,6 +81,7 @@ def text_size(text: str, size: str = "small", display: bool = False) -> tuple[fl
     and to keep them in the frame; TeX sets the real thing. display=True is a label whose fractions are set at full
     size, one part over the other."""
     s = text.replace("$", "")
+    s = re.sub(r"\\vphantom\{\w*\}|\\smash", "", s)
     s = re.sub(r"\\(mathbf|mathrm|mathit|mathsf|mathbb|mathcal|boldsymbol|text|textbf|textit|operatorname|left|right|"
                r"tfrac|dfrac|frac|sqrt|small|large|Large|bfseries|itshape|sffamily|footnotesize|normalsize|,|;|!|"
                r"quad|qquad)\b", "", s)

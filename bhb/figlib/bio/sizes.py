@@ -96,6 +96,18 @@ SIZES: dict[str, Size] = {
     "actin rise": Size(2.73, "nm", "rabbit muscle actin, for each subunit", "doi 10.1073/pnas.1807028115"),
     "actin twist": Size(-166.5, "deg", "rabbit muscle actin, for each subunit", "doi 10.1073/pnas.1807028115"),
     "intermediate filament width": Size(10, "nm", "animal cells", "BNID 106125", 8, 10),
+    # ---------------------------------------------------------------- nucleic acids
+    "DNA rise": Size(0.34, "nm", "B-DNA, for each base pair", "BNID 100667"),
+    "DNA turn": Size(10.5, "1", "B-DNA, base pairs in one turn, right-handed", "BNID 100668"),
+    "DNA width": Size(2.04, "nm", "B-DNA, fibre diffraction", "BNID 105243"),
+    "DNA minor groove": Size(0.6, "nm", "B-DNA", "BNID 109585", 0.59, 0.61),
+    "DNA major groove": Size(1.125, "nm", "B-DNA", "BNID 109584", 1.12, 1.13),
+    "RNA rise": Size(0.28, "nm", "A-form double-stranded RNA, for each base pair", "doi 10.1371/journal.pone.0256070"),
+    "RNA turn": Size(11, "1", "A-form double-stranded RNA, base pairs in one turn, right-handed",
+                     "doi 10.1371/journal.pone.0256070"),
+    "RNA width": Size(2.4, "nm", "A-form double-stranded RNA", "doi 10.1371/journal.pone.0256070"),
+    "RNA stretch": Size(0.59, "nm", "single-stranded RNA, the length for each nucleotide when it is stretched",
+                        "doi 10.1002/advs.202522779"),
     # ---------------------------------------------------------------- the yeast cell
     "yeast width": Size(5, "um", "Saccharomyces cerevisiae", "BNID 100451", 3, 6),
     "yeast wall": Size(70, "nm", "Saccharomyces cerevisiae", "BNID 108266", 55, 85),

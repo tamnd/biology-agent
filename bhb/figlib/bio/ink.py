@@ -145,13 +145,13 @@ class Pen:
         self.lines(curves, fam, width=least, k=k, real=max(wide - 2 * wall, 0.2 * wide))
 
     def molecule(self, name: str, at=(0.0, 0.0), angle: float = 0.0, k: float = SOFT, level: int = 2,
-                 colours: dict | None = None, edge: float = FINE, flip: bool = False) -> np.ndarray:
+                 colours: dict | None = None, edge: float = FINE) -> np.ndarray:
         """A protein or a ribosome from data/outlines.json, at true size. colours maps the start of the name of a
         part to (family, tint). Gives back the outline."""
         d = outlines()[name]
 
         def f(o):
-            q = np.asarray(o, float) * 1e-4 * ((-1, 1) if flip else (1, 1))
+            q = np.asarray(o, float) * 1e-4
             return sh.place(q, at, angle)
         sil = [f(o) for o in d["silhouette"]]
         fams = list({v[0]: 0 for v in (colours or {}).values()}) or ["protein"]

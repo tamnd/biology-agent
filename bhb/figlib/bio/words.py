@@ -11,7 +11,7 @@ WORDS: dict[str, dict[str, str]] = {"vi": {
     "cytoplasm": "tế bào chất", "cytoskeleton": "bộ khung tế bào", "endoplasmic reticulum": "lưới nội chất",
     "flagellum": "roi", "messenger RNA": "RNA thông tin", "microtubule": "vi ống", "mitochondrion": "ti thể",
     "nucleus": "nhân", "receptor": "thụ thể", "starch": "tinh bột", "transfer RNA": "RNA vận chuyển",
-    "vacuole": "không bào", "centrosome": "trung thể",
+    "vacuole": "không bào", "centrosome": "trung thể", "backbone": "xương sống", "stem": "thân",
     # not in the glossary yet
     "animal cell": "tế bào động vật", "plant cell": "tế bào thực vật", "yeast cell": "tế bào nấm men",
     "actin": "actin", "basket": "rổ nhân", "bud": "chồi", "bud scar": "sẹo chồi", "cis side": "mặt cis",
@@ -28,7 +28,22 @@ WORDS: dict[str, dict[str, str]] = {"vi": {
     "space between the membranes": "xoang gian màng", "strand of cytoplasm": "dải tế bào chất",
     "stroma": "chất nền", "stroma thylakoid": "thylakoid chất nền", "vesicle": "túi vận chuyển",
     "not to scale": "không theo tỉ lệ",
+    # molecules
+    "base pair": "cặp base", "loop": "vòng", "alpha helix": "xoắn alpha", "beta strand": "sợi beta",
+    "beta sheet": "phiến beta", "haem": "nhân haem", "chromophore": "nhóm mang màu", "alpha": "chuỗi alpha",
+    "beta": "chuỗi beta", "heavy": "chuỗi nặng", "light": "chuỗi nhẹ", "large": "tiểu phần lớn",
+    "small": "tiểu phần nhỏ", "A chain": "chuỗi A", "B chain": "chuỗi B", "acceptor end": "đầu nhận amino acid",
+    "carboxyl group": "nhóm carboxyl", "amino group": "nhóm amino", "phosphate group": "nhóm phosphate",
+    "hydroxyl group": "nhóm hydroxyl", "thiol group": "nhóm thiol", "carbonyl group": "nhóm carbonyl",
+    "gamma": "chuỗi gamma", "large subunit, RNA": "tiểu phần lớn, RNA",
+    "large subunit, protein": "tiểu phần lớn, protein", "small subunit, RNA": "tiểu phần nhỏ, RNA",
+    "small subunit, protein": "tiểu phần nhỏ, protein", "rotor": "phần quay", "stator": "phần đứng yên",
+    "transfer RNA A": "RNA vận chuyển ở vị trí A", "transfer RNA P": "RNA vận chuyển ở vị trí P",
+    "transfer RNA E": "RNA vận chuyển ở vị trí E", "antibody": "kháng thể", "haemoglobin": "hemoglobin",
+    "nucleosome": "nucleosome", "water": "nước", "oxygen": "oxygen", "carbon dioxide": "carbon dioxide",
+    "peptide bond": "liên kết peptide", "methyl group": "nhóm methyl", "ring of glucose": "vòng glucose",
     # the same word in Vietnamese
     "ATP synthase": "ATP synthase", "DNA": "DNA", "cholesterol": "cholesterol", "lysosome": "lysosome",
     "peroxisome": "peroxisome", "ribosome": "ribosome",
+    "RNA": "RNA", "base": "base", "anticodon": "anticodon", "ribose": "ribose",
 }}

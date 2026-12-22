@@ -961,7 +961,7 @@ def ribosome(c: Canvas, at=(0.0, 0.0), angle: float = 0.0, level: int = 2, kind:
         pen.line(m, "rna", width=LINE, real=1.1 * NM, k=0.0)
         spots |= {"transfer RNA": tp, "messenger RNA": m[-2]}
         sil = np.vstack([sil, m[:1], m[-1:]])
-        sil = _hull(sil)
+        sil = sh.hull(sil)
     return part(pen, "ribosome", sil, spots)
 
 
@@ -970,25 +970,6 @@ def _side(q, keep) -> np.ndarray:
     i = int(np.nonzero(keep & ~np.roll(keep, 1))[0][0])
     r = np.roll(q, -i, axis=0)[np.roll(keep, -i)]
     return sh.soften(sh.resample(r, n=34, closed=True), 1)
-
-
-def _hull(pts) -> np.ndarray:
-    """The convex hull, counterclockwise."""
-    p = sorted(map(tuple, np.asarray(pts, float)))
-
-    def half(q):
-        out = []
-        for v in q:
-            while (
-                len(out) > 1
-                and ((out[-1][0] - out[-2][0]) * (v[1] - out[-2][1]) - (out[-1][1] - out[-2][1]) * (v[0] - out[-2][0]))
-                <= 0
-            ):
-                out.pop()
-            out.append(v)
-        return out[:-1]
-
-    return np.array(half(p) + half(p[::-1]))
 
 
 # ------------------------------------------------------------------------------------------------ the cytoskeleton
