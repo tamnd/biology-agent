@@ -395,9 +395,9 @@ def test_the_pdf_and_the_epub(handbook, lang):
     book = os.path.join(root, "build", "Y1-counting-0.1.0" + ("" if lang == "en" else "-vi"))
     text = subprocess.run(["pdftotext", book + ".pdf", "-"], capture_output=True, text=True).stdout
     for w in ("Principle 1.5", "MECHANISM 1.6", "EVIDENCE 1.7", "ORGANISM", "CASE 1.8", "FIELDWORK 1.9", "TREE 1.10",
-              "COMPARISON 1.11", "Rules out.") if lang == "en" else \
+              "Comparison 1.11", "Rules out.") if lang == "en" else \
             ("Nguyên lý 1.5", "CƠ CHẾ 1.6", "BẰNG CHỨNG 1.7", "SINH VẬT", "TRƯỜNG HỢP 1.8", "KHẢO SÁT THỰC ĐỊA 1.9",
-             "CÂY PHÁT SINH CHỦNG LOẠI 1.10", "SO SÁNH 1.11"):
+             "CÂY PHÁT SINH CHỦNG LOẠI 1.10", "So sánh 1.11"):
         assert w in text, w
     with zipfile.ZipFile(book + ".epub") as z:
         html = "".join(z.read(n).decode("utf-8") for n in z.namelist() if n.endswith(".xhtml"))

@@ -14,6 +14,7 @@ All notable changes to biology-agent are in this file. The format follows [Keep 
 ### Changed
 
 - The rules H001 to H003 also check a field activity, and a safety block can be in it.
+- A list of authors in `refs/` can end with `others`: the entry then reads "and others", with one "and".
 
 ## [0.1.0] - 2026-12-22
 

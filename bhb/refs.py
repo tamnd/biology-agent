@@ -79,6 +79,10 @@ FIELDS = frozenset(("key", "type", "authors", "last_names", "title", "edition", 
                     "series", "address", "version", "commit", "accessed", "open"))
 
 
+# the last entry of a long list of authors that is cut
+OTHERS = ("others", "and others")
+
+
 @dataclass
 class Ref:
     key: str
@@ -110,7 +114,7 @@ class Ref:
             who = self.get("publisher") or self.key
         elif len(a) == 1:
             who = last[0]
-        elif len(a) == 2:
+        elif len(a) == 2 and a[1] not in OTHERS:
             who = w("cite.two", first=last[0], second=last[1])
         else:
             who = w("cite.many", first=last[0])
@@ -123,6 +127,8 @@ class Ref:
         d = self.get
         a = self.authors
         who = w("cite.two", first=", ".join(a[:-1]), second=a[-1]) if len(a) > 1 else (a[0] if a else "")
+        if len(a) > 1 and a[-1] in OTHERS:
+            who = w("cite.others", first=", ".join(a[:-1]))
         title = d("title")
         t = d("type") or "article"
         parts = [who + "." if who else ""]

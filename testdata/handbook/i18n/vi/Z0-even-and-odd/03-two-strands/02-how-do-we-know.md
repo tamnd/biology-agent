@@ -1,7 +1,7 @@
 ---
 title: Vì sao ta biết?
 source: content/Z0-even-and-odd/03-two-strands/02-how-do-we-know.md
-source_hash: 608bdfc3
+source_hash: 5df7da45
 translator: the tests of bhb
 reviewed_by: ""
 ---

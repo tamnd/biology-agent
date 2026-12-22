@@ -11,7 +11,7 @@ The steps of @mech:helix-copies are one idea of three. The old helix could also 
 
 *Control.* DNA from cells with only heavy nitrogen and DNA from cells with only light nitrogen marked the two ends of the scale.
 
-*Result.* After one generation all the DNA lay in one band, halfway between the two. After two generations there were two bands: one at the half-way place, and one at the place of light DNA [@meselson1958; @clark2018, Section 14.3].
+*Result.* After one generation all the DNA lay in one band, halfway between the two. After two generations there were two bands: one at the halfway place, and one at the place of light DNA [@meselson1958; @clark2018, Section 14.3].
 
 *Rules out.* A helix that stays whole would give a heavy band and a light band after one generation. Old pieces in all strands would never give a light band after two.
 

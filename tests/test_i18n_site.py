@@ -253,6 +253,10 @@ def test_the_words_of_a_reference_follow_the_language():
     assert three.short_in(vi) == "Graham và cs. 1994" and two.short_in(vi) == "B và D 1990"
     assert "R. Graham, D. Knuth và O. Patashnik." in three.cite(vi) and "Ấn bản thứ 2." in three.cite(vi)
     assert "Luận án tiến sĩ, MIT." in two.cite(vi)
+    # a long list of authors that is cut: one "and", and never the last name "others"
+    cut = Ref("p", {"authors": ["P. Perelman", "C. Roos", "others"], "title": "T", "year": 2011}, "")
+    assert cut.cite().startswith("P. Perelman, C. Roos and others.") and "C. Roos và cộng sự." in cut.cite(vi)
+    assert Ref("b", {"authors": ["F. Blattner", "others"], "year": 1997}, "").short == "Blattner et al. 1997"
 
 
 # ---------------------------------------------------------------------------------------------- symbol tables

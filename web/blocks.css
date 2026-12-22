@@ -19,13 +19,16 @@
 .box.mechanism ol > li { counter-increment: step; position: relative; margin: 0 0 .55rem; padding-left: 2.2rem; }
 .box.mechanism ol > li::before { content: counter(step); position: absolute; left: 0; top: .12em; width: 1.5rem; height: 1.5rem; border: 1px solid var(--accent); border-radius: 50%; color: var(--accent); font-size: .85rem; font-weight: 700; line-height: 1.45rem; text-align: center; font-variant-numeric: lining-nums; }
 
+/* the last figure of a block takes no space under it */
+:is(.box.mechanism, .box.compare) > .fig:last-child { margin-bottom: .3rem; }
+
 /* evidence: six short parts, each with its name */
 .box.evidence { padding: .15rem 0 .15rem 1rem; border-left: 3px double var(--accent); }
 .box.evidence > p { margin-bottom: .5rem; }
 .evpart { margin-right: .2em; font-weight: 700; color: var(--ink-2); }
 
-/* the card of a species */
-.box.organism { padding: .8rem 1rem; background: var(--accent-soft); border: 1px solid var(--rule); border-radius: 4px; }
+/* the card of a species: round corners, with no tint, so that it does not look like a principle */
+.box.organism { padding: .8rem 1rem; border: 1px solid var(--accent); border-radius: 12px; }
 
 /* a case is a story: a grey rule, as an experiment of history */
 .box.case { padding: .15rem 0 .15rem 1rem; border-left: 3px solid var(--ink-3); }

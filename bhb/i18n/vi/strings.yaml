@@ -97,6 +97,7 @@ ref.open: "{word} ({name})"
 
 cite.two: "{first} và {second}"
 cite.many: "{first} và cs."
+cite.others: "{first} và cộng sự"
 cite.ordinal: "{number}{suffix, select, other {}}"
 cite.edition: "Ấn bản thứ {ordinal}."
 cite.thesis: "Luận án tiến sĩ, {school}."

@@ -97,6 +97,7 @@ ref.open: "{word} ({name})"
 
 cite.two: "{first} and {second}"
 cite.many: "{first} et al."
+cite.others: "{first} and others"
 cite.ordinal: "{number}{suffix, select, st {st} nd {nd} rd {rd} other {th}}"
 cite.edition: "{ordinal} edition."
 cite.thesis: "PhD thesis, {school}."

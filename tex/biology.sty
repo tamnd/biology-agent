@@ -287,7 +287,7 @@
 \bhbnewbox{bhbtree}{bhbbark!45}{bhbbark!4!white}{bhbbark!90!black}
 % the steps of a mechanism have their numbers in the colour of the box, as the panels of its strip
 \newenvironment{bhbmechanism}[1]{\begin{bhbmechanism@}{#1}%
-  \setlist[enumerate,1]{label={\sffamily\bfseries\color{bhbaccentdark}\arabic*},itemsep=3pt,topsep=3pt,parsep=1pt,
+  \setlist[enumerate,1]{font=\sffamily\bfseries\color{bhbaccentdark},itemsep=3pt,topsep=3pt,parsep=1pt,
     leftmargin=1.6em,labelsep=0.7em}}{\end{bhbmechanism@}\aftergroup\bhbnoindentnext}
 % *Question.*, *Method.* and the other parts of an evidence block
 \newcommand\bhbevpart[1]{{\upshape\sffamily\bfseries\small\color{bhbocean!85!black}#1}}
