@@ -118,10 +118,11 @@ def test_z0_builds_a_pdf(tmp_path):
     assert os.path.getsize(pdf) > 50_000
     with open(pdf, "rb") as f:
         assert f.read(5) == b"%PDF-"
-    # the contents page has its heading, but it does not list itself
+    # the contents have their heading (and it runs over their second page), but they do not list themselves
     if shutil.which("pdftotext"):
         text = subprocess.run(["pdftotext", pdf, "-"], capture_output=True, text=True).stdout
-        assert text.count("Contents") == 1
+        page = subprocess.run(["pdftotext", "-layout", pdf, "-"], capture_output=True, text=True).stdout
+        assert re.search(r"^\f?Contents$", page, re.M) and not re.search(r"Contents[ ⋅.]+[ivx\d]", page)
         # the Go listing is code under the name of its file, not a run of text
         assert re.search(r"examples/Z0/oddsum/oddsum\.go\s+s := 0\nfor k := 1; k <= n; k\+\+ \{", text)
         # a URL with ~ prints as it is, and the journal of an article is printed
