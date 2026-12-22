@@ -74,6 +74,7 @@ Other modules:
 - `linalg`: `parallelogram`, `lattice`, `combination`, `unit_square` (the image of the unit square and its area), `planes_meet` (three planes in depth order, cut to a box, each in its own light tint and with its own outline through `edges`, the meeting set in the accent), `row_reduction` and `complex_plane`.
 - `physics`: the physics kit, described below.
 - `bio`: the biology kit, described below.
+- `mol`: the molecule kit, described below.
 - `mpl`: `setup`, `new`, `save` and `accent` for matplotlib, with the fonts of the book and output that is the same at each run.
 
 The old forms of a program still work: a module with a function `tikz()` that gives back the body of a TikZ picture, or with `draw(base)` that writes `base.pdf` and `base.svg` (or `base.png`) itself. `picture(canvas, w, h)` gives the TikZ of a canvas for a `tikz()` function.
@@ -141,13 +142,45 @@ def animal_cell(c):
 - The outlines of proteins and ribosomes are in `bhb/figlib/bio/data/outlines.json`, each with the code of its structure in the Protein Data Bank. `scripts/trace_protein.py` made them from the coordinates.
 - `Canvas` has three methods for organic shapes: `spline` (a smooth curve; with `real=` its thickness is in the units of the canvas), `shapes` (many outlines in one path) and `stipple` (thousands of dots in a few paths). Each takes `clip=`, a polygon that cuts the drawing.
 
-### Open points of the biology kit
+## The molecule kit
+
+`from bhb.figlib import mol`
+
+The kit draws DNA, RNA, proteins and small molecules at true size, on the same canvas as the biology kit: a double helix can stand beside a ribosome, and a protein in a membrane.
+
+| Group | Helpers |
+| --- | --- |
+| DNA and RNA | `dna(form="helix")`, `"ladder"` or `"line"`; `rna(form="line")`, `"ladder"` (a hairpin) or `"helix"`. `seq=` is the sequence of strand 1 from 5' to 3', `letters=True` writes the bases, `ends=True` marks 5' and 3', and `path=` bends the axis |
+| Proteins | `protein(c, name)` draws the outline of a molecule of `proteins()`, `ribbon(c, name)` the course of the chain of a protein of `ribbons()`; `ribbon(c, mol.alpha_helix(18))` and `ribbon(c, mol.beta_sheet(4, 8))` draw an ideal helix and an ideal sheet |
+| Small molecules | `structure(c, name)` draws the lines and letters of a chemist, with `mark=` for the groups that stand on a tint; `balls(c, name)` the atoms in space, with `sticks=True` for the bonds. The name is one of `small_molecules()` or a SMILES |
+
+```python
+from bhb.figlib import FULL, bio, figure, mol
+
+
+@figure("c1-dna", size=(FULL, 1.4))
+def dna(c):
+    helix = mol.dna(c, pairs=32)
+    bio.scale_bar(c, (helix.box[1] - 2 * bio.NM, helix.box[2]), 2 * bio.NM)
+    bio.callouts(c, helix, (FULL, 1.4))
+```
+
+- The double helix is computed from the turn and the rise in `sizes.py` and from the atoms of a real duplex (PDB 1BNA and 1QC0). It is right-handed, and `tests/test_figlib_mol.py` proves it from the coordinates and from the picture. Do not turn a picture of a helix into its mirror image in another program.
+- A structure of the kit is for the form of the molecule at pH 7: an amino acid has the groups NH3+ and COO-. The wedges are read back from the drawing in a test, so the drawing has the hand of the molecule.
+- The molecules of `small_molecules()` need no other package. A SMILES that is not in the table needs RDKit: `uv sync --extra chem`. RDKit has the BSD licence, and it needs only numpy and Pillow.
+- `source(name)` gives the entry of the Protein Data Bank and the paper of a protein. The caption of the figure must name it.
+- The data files are made by four programs: `scripts/fit_helix.py`, `scripts/trace_fold.py`, `scripts/trace_protein.py` and `scripts/layout_molecules.py`. Each one gives the same file from the same input.
+
+### Open points of the two kits
 
 These points need a decision or a check. Take a point out of the list when it is settled.
 
 - Two sizes have no source and are marked `model` in `sizes.py`: the width of the vacuole of yeast, and the width of the nucleus of a leaf cell. The length of a pilus is a `model` too, because its source gives only the width.
 - In a whole cell the bags of the Golgi apparatus are 2.6 times too thick, and level 1 of `golgi` draws them twice as thick as they are. The caption of a figure that uses them must say it.
 - The Vietnamese names under "not in the glossary yet" in `words.py` need a check by a translator, and then an entry in the glossary of the handbook.
+- All bonds of `structure` have one length, as in the drawings of a chemist. Only `balls` shows the true lengths. The places of its atoms come from the force field MMFF94 of RDKit, except for O2 and CO2, which have the measured lengths.
+- The bend of a DNA line in the gallery is a choice of the picture, not a measured shape.
+- A coenzyme as `NAD` is too wide for a figure of half a page: its letters touch. Give it the full width.
 
 ## Pictures beside the programs
 
@@ -260,7 +293,9 @@ model: function (v) {
 
 ## Tools
 
+- `uv sync --extra chem` installs RDKit, for a molecule by its SMILES.
 - `uv sync --extra plots` installs matplotlib for `backend="mpl"`. The TikZ figures need only numpy, Tectonic and poppler (`pdfseparate`, `pdftocairo`; the package `poppler-utils` on Debian and Ubuntu, `poppler` in Homebrew). Without one of them `bhb figs` stops with the name of the program and its package.
 - `uv run python scripts/gallery.py` draws every example of `docs/figures/examples/` into small PNGs in `docs/figures/` and writes [figures/gallery.md](figures/gallery.md). With names of example files it draws only those. `uv run python scripts/gallery.py cells --sheet DIR` writes one contact sheet with all the pictures of `cells.py` into DIR and changes nothing else: look at it before a commit.
+- `uv run pytest tests/test_figlib_mol.py` tests the molecule kit: the hand and the sizes of the helices, the formulas, the bonds and the hand of the small molecules, and the size of the proteins.
 - `uv run pytest tests/test_figlib_bio.py` tests the biology kit: the true sizes, the shapes, the levels, the Vietnamese names and that the same input gives the same drawing.
 - `uv run pytest tests/test_figlib.py tests/test_figlib_physics.py` tests the geometry, the depth order, the colour check, the canvas, the kits (the physics kit too), the records and F003.
