@@ -197,7 +197,7 @@ def test_i005_in_a_sidecar(copy):
 def test_figs_draws_the_vietnamese_pictures(copy, capsys):
     cache = os.path.join(copy, ".cache", "figs", "Z0")
     assert main(["figs", "--root", copy, "--volume", "Z0", "--lang", "vi"]) == 0
-    assert "1 figures drawn with the labels of vi" in capsys.readouterr().err
+    assert "6 figures drawn with the labels of vi" in capsys.readouterr().err
     vi = os.path.join(cache, "z0-pairs.vi.svg")
     assert os.path.exists(os.path.join(cache, "z0-pairs.vi.pdf")) and os.path.exists(vi)
     assert open(vi).read() != open(os.path.join(cache, "z0-pairs.svg")).read()
@@ -253,6 +253,10 @@ def test_the_words_of_a_reference_follow_the_language():
     assert three.short_in(vi) == "Graham và cs. 1994" and two.short_in(vi) == "B và D 1990"
     assert "R. Graham, D. Knuth và O. Patashnik." in three.cite(vi) and "Ấn bản thứ 2." in three.cite(vi)
     assert "Luận án tiến sĩ, MIT." in two.cite(vi)
+    # a long list of authors that is cut: one "and", and never the last name "others"
+    cut = Ref("p", {"authors": ["P. Perelman", "C. Roos", "others"], "title": "T", "year": 2011}, "")
+    assert cut.cite().startswith("P. Perelman, C. Roos and others.") and "C. Roos và cộng sự." in cut.cite(vi)
+    assert Ref("b", {"authors": ["F. Blattner", "others"], "year": 1997}, "").short == "Blattner et al. 1997"
 
 
 # ---------------------------------------------------------------------------------------------- symbol tables

@@ -1,7 +1,7 @@
 """The safety check of the labs (H001 to H003), after section 41.6 of docs/plan/41-experiments.md in the handbook.
 
-- H001 (fault): a home lab has a ::: safety block, with text, that names the hazards and how to avoid them. A
-  safety block of any lab has text.
+- H001 (fault): a home lab and a field activity have a ::: safety block, with text, that names the hazards and how to
+  avoid them. A safety block of any lab has text.
 - H002 (fault): in an elementary or a middle volume, an activity or a home lab whose text names heat, a sharp tool,
   small parts, or water and electricity together has `adult=true`. The book prints it as "With an adult".
 - H003 (fault): the text of an activity or a home lab names nothing that a lab must never use: mains electricity,
@@ -23,12 +23,12 @@ from dataclasses import dataclass
 
 import yaml
 
-from .blocks import YES
+from .blocks import WITH_SAFETY, YES
 from .diag import Diags
 from .paths import HERE
 
 ADULT_LEVELS = ("elementary", "middle")     # the volumes where heat, tools and small parts ask for an adult
-ADULT_KINDS = ("activity", "home")          # the labs that the reader does with things
+ADULT_KINDS = ("activity", "home", "field")     # the labs that the reader does with things, and a field activity
 
 
 @dataclass
@@ -105,14 +105,16 @@ def check_volume(book, v, conv, diags: Diags):
     """H001 to H003 for the labs of the volume v, from what the converter read (conv.blocks)."""
     cache: dict[str, Words] = {}
     for b in conv.blocks:
-        if b.kind != "lab":
+        if b.kind not in WITH_SAFETY:
             continue
-        kind = b.attrs.get("kind", "")
-        what = f"the lab {b.label}" if b.label else "a lab with no label"
+        kind = b.attrs.get("kind", "") if b.kind == "lab" else "field"
+        name = "lab" if b.kind == "lab" else "field activity"
+        what = f"the {name} {b.label}" if b.label else f"a {name} with no label"
         safety = [x for x in b.inner if x.kind == "safety"]
-        if kind == "home" and not safety:
-            diags.fault(b.path, b.line, 1, "H001", f"{what} is a home lab with no safety block",
-                        "add a ::: safety block inside the lab that names the hazards and how to avoid them")
+        if kind in ("home", "field") and not safety:
+            diags.fault(b.path, b.line, 1, "H001",
+                        f"{what} {'is a home lab with' if kind == 'home' else 'has'} no safety block",
+                        f"add a ::: safety block inside the {name} that names the hazards and how to avoid them")
         for s in safety:
             if not _text(_all(s)).strip():
                 diags.fault(s.path, s.line, 1, "H001", f"the safety block of {what} is empty",

@@ -1,0 +1,13 @@
+# The measured numbers of the test handbook (bhb/numbers.py). The value was read in Table 1 of the paper on 2026-12-22.
+- id: ecoli-length
+  value: 3.9
+  low: 3.0
+  high: 4.8
+  unit: µm
+  organism: escherichia-coli
+  condition: {en: "strain BW25113, growing in LB medium", vi: "chủng BW25113, đang lớn trong môi trường LB"}
+  method: {en: light microscopy of living cells, vi: kính hiển vi quang học trên tế bào sống}
+  year: 2011
+  source: volkmer2011
+  grade: measured
+  note: The range is one standard deviation between cells.

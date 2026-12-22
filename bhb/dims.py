@@ -121,9 +121,13 @@ UNITS: dict[str, tuple[float, Dim]] = {
     "erg": (1e-7, _E), "dyn": (1e-5, M * L / T**2), "G": (1e-4, M / T**2 / I_), "°": (math.pi / 180, ONE),
     "′": (math.pi / 10800, ONE), "″": (math.pi / 648000, ONE), "°C": (1, TH), "%": (0.01, ONE),
     "M_⊙": (1.98840987e30, M), "km/h": (1 / 3.6, L / T),
+    # the units of biology: the molar, lengths of DNA in base pairs, nucleotides or amino acids, and the centimorgan
+    "M": (1e3, N / L**3), "bp": (1, ONE), "nt": (1, ONE), "aa": (1, ONE), "kb": (1e3, ONE), "Mb": (1e6, ONE),
+    "Gb": (1e9, ONE), "cM": (0.01, ONE),
 }
 # the units that take no SI prefix
-_NO_PREFIX = {"min", "h", "d", "a", "yr", "au", "°", "′", "″", "°C", "%", "M_⊙", "km/h", "kg", "ly", "atm", "mmHg"}
+_NO_PREFIX = {"min", "h", "d", "a", "yr", "au", "°", "′", "″", "°C", "%", "M_⊙", "km/h", "kg", "ly", "atm", "mmHg",
+              "nt", "aa", "kb", "Mb", "Gb", "cM"}
 PREFIXES = {"Q": 1e30, "R": 1e27, "Y": 1e24, "Z": 1e21, "E": 1e18, "P": 1e15, "T": 1e12, "G": 1e9, "M": 1e6,
             "k": 1e3, "h": 1e2, "da": 1e1, "d": 1e-1, "c": 1e-2, "m": 1e-3, "µ": 1e-6, "n": 1e-9, "p": 1e-12,
             "f": 1e-15, "a": 1e-18, "z": 1e-21, "y": 1e-24, "r": 1e-27, "q": 1e-30}

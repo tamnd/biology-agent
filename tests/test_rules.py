@@ -17,7 +17,7 @@ def given() -> set[str]:
     out = set()
     for p in glob.glob(os.path.join(HERE, "bhb", "**", "*.py"), recursive=True):
         if os.path.basename(p) != "rules.py":
-            out |= set(re.findall(r"[\"']([BCEFHIKLNPRSUWX]\d{3})[\"']", open(p, encoding="utf-8").read()))
+            out |= set(re.findall(r"[\"']([BCEFHIKLMNPQRSTUWX]\d{3})[\"']", open(p, encoding="utf-8").read()))
     return out
 
 

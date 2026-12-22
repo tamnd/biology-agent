@@ -67,14 +67,27 @@ def test_z0_uses_each_form():
         "a law with its evidence": r"^::: law law:\S+ \(.+\) \{evidence=xp:\S+,lab:",
         "a home lab with a safety block": r"^::: lab .*kind=home[^\n]*\n(?:(?!^:::$).*\n)*::: safety$",
         "an activity with an adult": r"^::: lab .*kind=activity[^}]*adult=true",
+        "a species": r"(?<!\*)\*[A-Z][a-z]+ [a-z]+\*(?!\*)",
+        "a species in its short form": r"(?<!\*)\*[A-Z]\. [a-z]+\*(?!\*)",
+        "a gene symbol": r"(?<!\*)\*[a-z]{3}[A-Z]\*(?!\*)",
+        "a measured number": r"\\num\{[a-z0-9-]+\}",
+        "a measured number with its range": r"\\num\[(?:range|full)\]\{[a-z0-9-]+\}",
         "a simulation": r"^::: simulation sim:\S+ \(.+\) \{sim=[a-z0-9-]+[ }]",
         "a simulation with a moving figure": r"^::: simulation sim:\S+ \(.+\) \{sim=[a-z0-9-]+ interactive=[\w-]+\}",
+        "a principle with its scope and its evidence":
+            r'^::: principle prin:\S+ \(.+\) \{scope="[^"]+" evidence=ev:\S+\}$',
+        "a mechanism with numbered steps": r"^::: mechanism mech:\S+ \(.+\)\n1\. .+\n2\. ",
+        "evidence with its control": r"^::: evidence ev:[^\n]*\n(?:(?!^:::$).*\n)*\*Control\.\* ",
+        "a card of a species": r"^::: organism org:\S+ \{organism=[a-z-]+ fig=fig:\S+\}$",
+        "a field activity with a safety block": r"^::: field field:.*hazard=\d[^\n]*\n(?:(?!^:::$).*\n)*::: safety$",
+        "a tree with its data and its figure": r"^::: tree tree:\S+ \(.+\) \{data=[a-z-]+ fig=fig:\S+\}$",
+        "a comparison with an empty first cell": r"^::: compare cmp:\S+ \(.+\)\n\| \| ",
     }
     missing = [name for name, rx in forms.items() if not re.search(rx, t, re.M)]
     assert not missing, missing
     assert glob.glob(os.path.join(VOL, "00-front", "*.md")) and glob.glob(os.path.join(VOL, "99-back", "*.md"))
     assert os.path.exists(os.path.join(ROOT, "lean", "book.json"))
-    assert len(glob.glob(os.path.join(ROOT, "figs", "Z0", "*.py"))) == 2
+    assert len(glob.glob(os.path.join(ROOT, "figs", "Z0", "*.py"))) == 7
     assert os.path.exists(os.path.join(ROOT, "sims", "Z0", "fall", "main.go"))
 
 
@@ -110,10 +123,11 @@ def test_z0_builds_a_pdf(tmp_path):
     assert os.path.getsize(pdf) > 50_000
     with open(pdf, "rb") as f:
         assert f.read(5) == b"%PDF-"
-    # the contents page has its heading, but it does not list itself
+    # the contents have their heading (and it runs over their second page), but they do not list themselves
     if shutil.which("pdftotext"):
         text = subprocess.run(["pdftotext", pdf, "-"], capture_output=True, text=True).stdout
-        assert text.count("Contents") == 1
+        page = subprocess.run(["pdftotext", "-layout", pdf, "-"], capture_output=True, text=True).stdout
+        assert re.search(r"^\f?Contents$", page, re.M) and not re.search(r"Contents[ ⋅.]+[ivx\d]", page)
         # the Go listing is code under the name of its file, not a run of text
         assert re.search(r"examples/Z0/oddsum/oddsum\.go\s+s := 0\nfor k := 1; k <= n; k\+\+ \{", text)
         # a URL with ~ prints as it is, and the journal of an article is printed

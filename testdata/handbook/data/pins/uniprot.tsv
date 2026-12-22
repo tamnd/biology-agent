@@ -1,0 +1,6 @@
+# source: UniProtKB, from rest.uniprot.org/uniprotkb
+# release: 2026_04
+# date: 2026-12-22
+accession	entry	reviewed	gene	organism	length
+P00722	BGAL_ECOLI	yes	lacZ	Escherichia coli (strain K12)	1024
+P04637	P53_HUMAN	yes	TP53 | P53	Homo sapiens	393
