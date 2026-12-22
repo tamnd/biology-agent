@@ -159,6 +159,69 @@ def bend(pts, line) -> np.ndarray:
     tx /= np.hypot(tx[:, 0], tx[:, 1])[:, None]
     return c + tx * over[:, None] + np.stack([-tx[:, 1], tx[:, 0]], axis=1) * p[:, 1:2]
 
+# ------------------------------------------------------------------------------------------------ joining
+def union(outlines, grain: float, blend: float = 2.0, n: int = 0, step: float = 0.0, holes=()) -> np.ndarray:
+    """One smooth outline round shapes that overlap: a body and its legs. The shapes go on a grid of squares of the
+    size `grain`, the grid is blurred over `blend` squares, and the outline follows the half value, so a sharp corner
+    between two shapes becomes a round one. The largest piece counts. holes are outlines that are cut out."""
+    from PIL import Image, ImageDraw
+
+    many = [np.asarray(q, float) for q in outlines]
+    x0, x1, y0, y1 = box(np.vstack(many))
+    pad = int(3 * blend) + 3
+    o = np.array([x0, y0]) - pad * grain
+    wide, high = int((x1 - x0) / grain) + 2 * pad, int((y1 - y0) / grain) + 2 * pad
+    fine = 2      # squares of the mask in one square of the grid, in each direction
+    im = Image.new("L", (wide * fine, high * fine))
+    pen = ImageDraw.Draw(im)
+    for shapes, v in ((many, 255), (holes, 0)):
+        for q in shapes:
+            q = (np.asarray(q, float) - o) / grain * fine
+            pen.polygon([tuple(p) for p in np.round(q, 3).tolist()], fill=v)
+    m = (np.array(im) > 0).reshape(high, fine, wide, fine).mean(axis=(1, 3))
+    k = np.exp(-0.5 * (np.arange(-pad + 1, pad) / max(blend, 1e-6)) ** 2)
+    k /= k.sum()
+    for axis in (0, 1):
+        m = np.apply_along_axis(np.convolve, axis, m, k, mode="same")
+    rings = _level_lines(m, 0.5)
+    q = max(rings, key=lambda r: abs(area(r)))
+    q = (q + 0.5) * grain + o
+    if area(q) < 0:
+        q = q[::-1]
+    return resample(q, n=n, step=step or 2.5 * grain, closed=True)
+
+
+def _level_lines(m: np.ndarray, level: float) -> list[np.ndarray]:
+    """The closed lines on which a grid of numbers has the value `level` (marching squares), as (x, y)."""
+    high, wide = m.shape
+    up = m >= level
+    edge = {}
+
+    def cut(a, b):      # the place between two knots of the grid
+        va, vb = m[a], m[b]
+        t = (level - va) / (vb - va)
+        return a[1] + (b[1] - a[1]) * t, a[0] + (b[0] - a[0]) * t
+    kind = up[:-1, :-1] * 1 + up[:-1, 1:] * 2 + up[1:, 1:] * 4 + up[1:, :-1] * 8
+    ways = {1: ((3, 0),), 2: ((0, 1),), 3: ((3, 1),), 4: ((1, 2),), 5: ((3, 2), (1, 0)), 6: ((0, 2),), 7: ((3, 2),),
+            8: ((2, 3),), 9: ((2, 0),), 10: ((0, 3), (2, 1)), 11: ((2, 1),), 12: ((1, 3),), 13: ((1, 0),),
+            14: ((0, 3),)}
+    for i, j in zip(*np.nonzero((kind > 0) & (kind < 15)), strict=True):
+        i, j = int(i), int(j)
+        # the four sides of the square: bottom, right, top, left, each as a pair of knots with a fixed order
+        side = (((i, j), (i, j + 1)), ((i, j + 1), (i + 1, j + 1)), ((i + 1, j), (i + 1, j + 1)), ((i, j), (i + 1, j)))
+        for a, b in ways[int(kind[i, j])]:
+            edge[side[a]] = side[b]
+    out = []
+    while edge:
+        first, at = edge.popitem()
+        ring = [cut(*first)]
+        while at != first and at in edge:
+            ring.append(cut(*at))
+            at = edge.pop(at)
+        if len(ring) > 3:
+            out.append(np.array(ring))
+    return out
+
 
 # ------------------------------------------------------------------------------------------------ measures
 def area(pts) -> float:

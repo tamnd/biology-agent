@@ -83,6 +83,9 @@ class Pen:
         micrometres, rim the depth of the shaded band inside the outline in micrometres."""
         ink = None if edge is None else tint(fam, edge_k)
         q = self.put(pts)
+        if self.clip is not None and not spline:      # a path cannot be cut, but a set of shapes can
+            self.many([pts], fam, k, edge, edge_k, spline=False)
+            return
         draw = self.c.spline if spline else self.c.path
         if not rim:
             draw(q, color=ink, width=self._w(edge), closed=True, fill=tint(fam, k), layer=self.layer,
