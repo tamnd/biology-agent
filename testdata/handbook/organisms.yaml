@@ -1,0 +1,32 @@
+# The species of the test handbook (docs/content-format.md of biology-handbook, section 1). The number of each species in
+# the NCBI Taxonomy was read at rest.uniprot.org/taxonomy, which uses the same numbers.
+- id: escherichia-coli
+  name: Escherichia coli
+  common: {en: colon bacterium, vi: vi khuẩn đường ruột E. coli}
+  place: {en: "bacteria, family Enterobacteriaceae", vi: "vi khuẩn, họ Enterobacteriaceae"}
+  taxonomy: 562
+- id: homo-sapiens
+  name: Homo sapiens
+  common: {en: human, vi: người}
+  place: {en: "mammals, primates", vi: "động vật có vú, bộ Linh trưởng"}
+  taxonomy: 9606
+- id: pan-troglodytes
+  name: Pan troglodytes
+  common: {en: chimpanzee, vi: tinh tinh}
+  place: {en: "mammals, primates", vi: "động vật có vú, bộ Linh trưởng"}
+  taxonomy: 9598
+- id: pan-paniscus
+  name: Pan paniscus
+  common: {en: bonobo, vi: tinh tinh lùn}
+  place: {en: "mammals, primates", vi: "động vật có vú, bộ Linh trưởng"}
+  taxonomy: 9597
+- id: gorilla-gorilla
+  name: Gorilla gorilla
+  common: {en: western gorilla, vi: khỉ đột phía tây}
+  place: {en: "mammals, primates", vi: "động vật có vú, bộ Linh trưởng"}
+  taxonomy: 9593
+- id: pongo-pygmaeus
+  name: Pongo pygmaeus
+  common: {en: Bornean orangutan, vi: đười ươi Borneo}
+  place: {en: "mammals, primates", vi: "động vật có vú, bộ Linh trưởng"}
+  taxonomy: 9600

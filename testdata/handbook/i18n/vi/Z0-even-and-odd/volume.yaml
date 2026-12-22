@@ -2,13 +2,15 @@ code: Z0
 slug: even-and-odd
 title: Chẵn và lẻ
 level: middle
-budget: 30
+budget: 50
 prerequisites: []
 lean_lib: Z0
 chapters:
   - 01-parity
   - 02-odd-sums
+  - 03-two-strands
+  - 04-chromosomes-in-pairs
 source: content/Z0-even-and-odd/volume.yaml
-source_hash: 8c8533c2
+source_hash: 3c995670
 translator: the tests of bhb
 reviewed_by: ""
