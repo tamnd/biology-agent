@@ -197,7 +197,7 @@ def test_i005_in_a_sidecar(copy):
 def test_figs_draws_the_vietnamese_pictures(copy, capsys):
     cache = os.path.join(copy, ".cache", "figs", "Z0")
     assert main(["figs", "--root", copy, "--volume", "Z0", "--lang", "vi"]) == 0
-    assert "1 figures drawn with the labels of vi" in capsys.readouterr().err
+    assert "6 figures drawn with the labels of vi" in capsys.readouterr().err
     vi = os.path.join(cache, "z0-pairs.vi.svg")
     assert os.path.exists(os.path.join(cache, "z0-pairs.vi.pdf")) and os.path.exists(vi)
     assert open(vi).read() != open(os.path.join(cache, "z0-pairs.svg")).read()
