@@ -4,6 +4,10 @@ All notable changes to biology-agent are in this file. The format follows [Keep 
 
 ## [Unreleased]
 
+### Added
+
+- S013 also finds a command in the text outside math that is no macro of bhb, as `\qtyrange{5.8}{6.6}{cm}`. The page printed such a command as it was, and no check found it.
+
 ## [0.2.1] - 2026-12-22
 
 ### Added
