@@ -69,7 +69,8 @@ RULES = (
     Rule("S012", FAULT, "Math has no character that KaTeX does not take in math mode with the strict settings of the "
          "site, as the µ of `\\mathrm{µF}`: write `\\mu`, put words in `\\text{...}` and a unit in `\\qty`"),
     Rule("S013", FAULT, "Math uses only commands that both KaTeX and the LaTeX of the PDF know, the macros of bhb "
-         "(`\\qty`, `\\unit`, `\\const`) and the macros of the notation registry"),
+         "(`\\qty`, `\\unit`, `\\const`) and the macros of the notation registry; the text outside math uses only the "
+         "macros of bhb"),
     Rule("S014", FAULT, "No double-encoded UTF-8: UTF-8 that was read as cp1252 or Latin-1 and written again, as "
          "the two characters U+00C3 U+00B4 for \"ô\" (a lone U+00C3, a Vietnamese capital letter, is no fault)"),
     Rule("S015", WARNING, "The summary of a chapter has at least one item (a list item or a paragraph) for each "

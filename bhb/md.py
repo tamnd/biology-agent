@@ -534,6 +534,16 @@ def unknown_words(md: str, known: set[str] | frozenset[str] = frozenset()) -> li
     return found
 
 
+def raw_words(md: str) -> list[tuple[int, int, str]]:
+    """(line from 0, column from 1, word) of each control word in the prose of a Markdown text that is not a macro of
+    bhb, as \\qtyrange in \\qtyrange{5.8}{6.6}{cm}. The page prints such a word and its braces as they are. Math, code,
+    comments and the units of \\qty and \\unit are left alone."""
+    text = _masked(md)
+    prose = _blank_text(_MATH.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), text))
+    return [(*_place(text, w.start()), w.group(1)) for w in _CONTROL.finditer(prose)
+            if w.group(1) and w.group(1) not in BHB_WORDS]
+
+
 class Converter:
     """Converts the Markdown files of one volume. One converter for each volume and pass."""
 
@@ -668,7 +678,8 @@ class Converter:
     def _katex(self, md: str, i: int):
         """S012: a character in math that KaTeX does not take with the strict settings of the site, which then
         stops the build of the site at the end. S013: a control word in math that KaTeX or the LaTeX of the PDF does
-        not know, which stops the build of the site or of the PDF."""
+        not know, which stops the build of the site or of the PDF, or a control word in the text that is no macro of
+        bhb, which the page prints as it is."""
         if self.collect:
             return
         for line, col, word in unknown_words(md, self.macros):
@@ -676,6 +687,10 @@ class Converter:
                        "(LaTeX), and the build stops there",
                        "use a command of KaTeX that LaTeX also knows, a macro of bhb (\\qty, \\unit, \\const, \\num) "
                        "or a macro of the notation registry", col=col)
+        for line, col, word in raw_words(md):
+            self.fault(i + line, "S013", f"\\{word} is not a command of the text, and the page prints it as it is",
+                       "write a range as \\qty{5.8}{cm} to \\qty{6.6}{cm}, put math in $...$ and code in backticks",
+                       col=col)
         for line, col, chars in unkatex(md):
             fix = ", ".join(f"{c} as {KATEX_TEX[c]}" for c in chars if c in KATEX_TEX)
             self.fault(i + line, "S012", f"KaTeX does not take {', '.join(repr(c) for c in chars)} in math, and the "
