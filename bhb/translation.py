@@ -420,15 +420,24 @@ def _unit_text(names: UnitNames, rel: str, i: int, col0: int, text: str, diags: 
 
 
 def unit_checks(names: UnitNames | None, rel: str, text: str, diags: Diags, kind: str = "") -> None:
-    """I007: the unit names of a translated file in their written form. `kind` is "md" (the prose, but the ::: lines),
+    """I007: the unit names of a translated file in their written form. `kind` is "md" (the prose, but the ::: lines
+    and the fenced code, because a program and its output stand there as they are),
     "figs" (the values of a sidecar, with the `: value` line of the `? key` form) or "interactive" (the `vi:` lines
     of an interactive/*/figure.yaml)."""
     if names is None:
         return
     kind = kind or ("md" if rel.endswith(".md") else "figs")
+    fence = ""
     for i, ln in enumerate(text.split("\n"), 1):
         if kind == "md":
-            if not ln.startswith(":::"):
+            s = ln.strip()
+            if fence:
+                if set(s) == {fence[0]} and len(s) >= len(fence):
+                    fence = ""
+                continue
+            if m := re.match(r"(`{3,}|~{3,})[^`]*$", s):
+                fence = m.group(1)
+            elif not ln.startswith(":::"):
                 _unit_text(names, rel, i, 0, ln, diags)
         elif kind == "interactive":
             if m := re.match(r"^(\s*vi:\s*)(.*)$", ln):

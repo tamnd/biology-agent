@@ -378,6 +378,7 @@ KATEX_TEX = {"\u00b5": "\\mu", "\u2126": "\\Omega", "\u212b": "\\text{Å}", "Å"
              "\u2013": "-", "\u2014": "-", "’": "'", "\u00a0": "~", "∶": ":"}
 _TEXT_ARG = re.compile(r"\\(?:text(?:rm|it|bf|sf|tt|normal|up|md)?|mbox|hbox)(?![A-Za-z])\s*(?=\{)")
 _QTY_ARGS = re.compile(r"\\qty(?![A-Za-z])\s*(?=\{)")
+_RANGE_ARGS = re.compile(r"\\qtyrange(?![A-Za-z])\s*(?=\{)")
 _UNIT_ARG = re.compile(r"\\(?:unit|const|num)(?![A-Za-z])(?:\[[^\]]*\])?\s*(?=\{)")
 
 
@@ -404,12 +405,15 @@ def _blank_text(tex: str) -> str:
     spans = []
     for m in _TEXT_ARG.finditer(tex):
         spans.append((m.end(), _group_end(tex, m.end())))
-    for m in _QTY_ARGS.finditer(tex):
-        k = _group_end(tex, m.end())
-        while k < len(tex) and tex[k].isspace():
-            k += 1
-        if k < len(tex) and tex[k] == "{":
-            spans.append((k, _group_end(tex, k)))
+    for args, before in ((_QTY_ARGS, 1), (_RANGE_ARGS, 2)):     # the numbers before the unit
+        for m in args.finditer(tex):
+            k = m.end()
+            for _ in range(before):
+                k = _group_end(tex, k) if tex[k:k + 1] == "{" else len(tex)
+                while k < len(tex) and tex[k].isspace():
+                    k += 1
+            if k < len(tex) and tex[k] == "{":
+                spans.append((k, _group_end(tex, k)))
     for m in _UNIT_ARG.finditer(tex):
         spans.append((m.end(), _group_end(tex, m.end())))
     for a, b in spans:
@@ -516,7 +520,7 @@ widehat widetilde wp wr xLeftarrow xLeftrightarrow xRightarrow xdef xhookleftarr
 xleftharpoondown xleftharpoonup xleftrightarrow xleftrightharpoons xmapsto xrightarrow xrightharpoondown
 xrightharpoonup xrightleftharpoons yen zeta
 """.split())
-BHB_WORDS = frozenset({"const", "num", "qty", "unit"})
+BHB_WORDS = frozenset({"ang", "const", "num", "qty", "qtyrange", "unit"})
 _CONTROL = re.compile(r"\\(?:([A-Za-z]+)|.)", re.S)
 
 
@@ -537,7 +541,7 @@ def unknown_words(md: str, known: set[str] | frozenset[str] = frozenset()) -> li
 
 def raw_words(md: str) -> list[tuple[int, int, str]]:
     """(line from 0, column from 1, word) of each control word in the prose of a Markdown text that is not a macro of
-    bhb, as \\qtyrange in \\qtyrange{5.8}{6.6}{cm}. The page prints such a word and its braces as they are. Math, code,
+    bhb, as \\SIrange in \\SIrange{5.8}{6.6}{cm}. The page prints such a word and its braces as they are. Math, code,
     comments and the units of \\qty and \\unit are left alone."""
     text = _masked(md)
     prose = _blank_text(_MATH.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), text))
@@ -690,7 +694,7 @@ class Converter:
                        "or a macro of the notation registry", col=col)
         for line, col, word in raw_words(md):
             self.fault(i + line, "S013", f"\\{word} is not a command of the text, and the page prints it as it is",
-                       "write a range as \\qty{5.8}{cm} to \\qty{6.6}{cm}, put math in $...$ and code in backticks",
+                       "write a range as \\qtyrange{5.8}{6.6}{cm}, put math in $...$ and code in backticks",
                        col=col)
         for line, col, chars in unkatex(md):
             fix = ", ".join(f"{c} as {KATEX_TEX[c]}" for c in chars if c in KATEX_TEX)

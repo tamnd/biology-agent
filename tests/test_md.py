@@ -531,7 +531,8 @@ def test_a_command_that_a_build_does_not_know(text, where):
 
 
 @pytest.mark.parametrize("text, where", [
-    ("a size of \\qtyrange{5.8}{6.6}{cm} here", [(0, 11, "qtyrange")]),
+    ("a size of \\SIrange{5.8}{6.6}{cm} here", [(0, 11, "SIrange")]),
+    ("\\qtyrange{5.8}{6.6}{\\micro m} at \\ang{20}", []),
     ("\\qty{3}{\\micro m}, \\unit{\\ohm}, \\num{speed} and \\const[4]{G}", []),
     ("code `\\foo`, math $\\foo$ and\n$$\n\\foo\n$$\n```text\n\\foo\n```\n<!-- \\foo --> and \\$5, \\*", []),
     ("one\n\nand \\alpha", [(2, 5, "alpha")]),
@@ -542,11 +543,11 @@ def test_a_command_in_the_text_that_the_page_prints(text, where):
 
 
 def test_a_command_in_the_text_is_a_fault(handbook):
-    """S013 for a command in the text that is no macro of bhb: the PDF of a book printed \\qtyrange as it was."""
-    root = handbook({PAIRS: page("Pairs", "A size of \\qtyrange{5.8}{6.6}{cm} here.")})
+    """S013 for a command in the text that is no macro of bhb: the PDF of a book printed \\SIrange as it was."""
+    root = handbook({PAIRS: page("Pairs", "A size of \\SIrange{5.8}{6.6}{cm} here.")})
     got = [d for d in check(Book(root)) if d.code == "S013"]
     assert [(d.code, d.level, d.path, d.line, d.col) for d in got] == [("S013", "fault", PAIRS, 5, 11)]
-    assert "\\qtyrange" in got[0].msg
+    assert "\\SIrange" in got[0].msg
 
 
 def test_a_macro_of_the_registry_is_known():

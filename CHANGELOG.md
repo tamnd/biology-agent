@@ -4,10 +4,17 @@ All notable changes to biology-agent are in this file. The format follows [Keep 
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-29
+
 ### Added
 
-- S013 also finds a command in the text outside math that is no macro of bhb, as `\qtyrange{5.8}{6.6}{cm}`. The page printed such a command as it was, and no check found it.
+- `\qtyrange{5}{10}{cm}` prints a range, as 5 to 10 cm, with the word of the language, and `\ang{137.5}` prints an angle in degrees. The page printed both as they were.
+- S013 also finds a command in the text outside math that is no macro of bhb, as `\SIrange{5.8}{6.6}{cm}`. The page printed such a command as it was, and no check found it.
 - C003 also finds a reference that is not the id of a concept, as `[[Chapter 2>]]` or `[[motor protein>]]`. The page printed the brackets, and no check found them.
+
+### Fixed
+
+- I007 leaves fenced code alone. It took the unit words in the comments of a program and in its printed output for prose.
 
 ## [0.2.1] - 2026-12-22
 
