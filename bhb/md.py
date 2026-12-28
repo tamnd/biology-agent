@@ -126,6 +126,7 @@ _ALG_LINE = re.compile(r"^\s*(\d+)\.\s+((?:\|\s*)*)(.*?)\s*$")
 _RAW_HTML = re.compile(r"</?[A-Za-z][A-Za-z0-9-]*(?:\s[^<>]*)?/?>")
 _SECTION_FILE = re.compile(r"^[0-9]{2}-([a-z0-9]+(?:-[a-z0-9]+)*)\.md$")
 _CONCEPT = re.compile(r"\[\[([a-z0-9]+(?:-[a-z0-9]+)*)(>)?(?:\|([^\[\]|\n]+))?\]\]")
+_NO_CONCEPT = re.compile(r"\[\[([^\[\]\n]+)\]\]")     # a reference that _CONCEPT does not take
 _COMMENT = re.compile(r"^\s*<!--.*-->\s*$")
 _INFO = re.compile(r"^(`{3,}|~{3,})\s*([A-Za-z0-9_+#-]+)\s+(\S.*?)\s*$")   # ```go file=... region=...
 _REGION = re.compile(r"^\s*//\s*region\s+(\S+)\s*$")
@@ -716,6 +717,7 @@ class Converter:
         s = _MATH.sub(hold, s)
         if "[[" in s:
             s = _CONCEPT.sub(lambda m: self._concept(m, i, plain), s)
+            s = _NO_CONCEPT.sub(lambda m: self._no_concept(m, i), s)
         s = CITE.sub(lambda m: self._cite(m, i), s)
         s = _XREF.sub(lambda m: self._xref(m, i), s)
         if "idx" in s:
@@ -743,6 +745,12 @@ class Converter:
             out.append(f"[{r.short_in(self.s)}](#{self.cite_anchor(k)})")
         loc = f", {m[3]}" if m[3] else ""
         return "[" + "; ".join(out) + loc + "]"
+
+    def _no_concept(self, m: re.Match, i: int) -> str:
+        """`[[Chapter 2>]]` or `[[motor protein>]]`: not the id of a concept, so the page prints the brackets."""
+        self.fault(i, "C003", f"{m[0]} is not a reference to a concept, and the page prints its brackets",
+                   "write the id of the concept, as [[motor-protein>|motor protein]], and a chapter as Chapter 2")
+        return m[0]
 
     def _concept(self, m: re.Match, i: int, plain: bool) -> str:
         """`[[id]]`, `[[id|text]]` or `[[id>]]`: the term (or the text), with a link to the home in this volume, and
