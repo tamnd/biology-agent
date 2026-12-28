@@ -61,6 +61,13 @@ def test_a_concept_prints_its_term_with_a_link_and_its_home(handbook):
     assert "A pair is a [set](#sec-sets) of two things" in md and "homeref" not in md
 
 
+def test_a_reference_that_is_no_id_is_a_fault(handbook):
+    body = "By [[Chapter 2>]] a [[motor protein>]] walks.\n\nThe code `[[a b]]`, a [[set]] and [[one](https://a.org)]."
+    got = [d for d in check(Book(handbook({Y2SEC: page("Two sets", body)}))) if d.code == "C003"]
+    assert [(d.path, d.line, d.level) for d in got] == [(Y2SEC, 5, "fault"), (Y2SEC, 5, "fault")]
+    assert "[[Chapter 2>]]" in got[0].msg and "[[motor protein>]]" in got[1].msg
+
+
 def test_concepts_before_their_home_and_promises(handbook):
     idx = page("Small numbers", "::: figure fig:dots {fig=y1-dots alt=\"Three dots.\"}\nThree dots.\n:::\n\n"
                "You count the dots of @fig:dots and make a [[pair]], or a [[pair>]]. At the end you can:\n\n"
