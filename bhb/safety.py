@@ -21,8 +21,7 @@ import os
 import re
 from dataclasses import dataclass
 
-import yaml
-
+from . import fastyaml as yaml
 from .blocks import WITH_SAFETY, YES
 from .diag import Diags
 from .paths import HERE

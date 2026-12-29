@@ -26,8 +26,7 @@ import subprocess
 from dataclasses import dataclass, field
 from functools import lru_cache
 
-import yaml
-
+from . import fastyaml as yaml
 from . import wasm
 from .paths import asset
 

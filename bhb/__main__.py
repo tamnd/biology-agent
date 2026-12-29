@@ -38,9 +38,8 @@ import time
 import traceback
 from concurrent.futures import ThreadPoolExecutor
 
-import yaml
-
 from . import __version__, pins, publish, release, roadmap, rules, website
+from . import fastyaml as yaml
 from .paths import ASSETS, HERE
 
 

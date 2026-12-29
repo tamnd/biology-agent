@@ -13,8 +13,7 @@ import os
 import re
 from dataclasses import dataclass, field
 
-import yaml
-
+from . import fastyaml as yaml
 from . import languages
 
 ID = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -85,8 +84,8 @@ def read(root: str, name: str, code: str, group: str = "", order: bool = True) -
         with open(os.path.join(root, rel), encoding="utf-8") as f:
             src = f.read()
         try:
-            node = yaml.compose(src, Loader=yaml.BaseLoader)
-            data = yaml.load(src, Loader=yaml.BaseLoader)      # BaseLoader makes only text
+            node = yaml.base_compose(src)
+            data = yaml.base_load(src)      # it makes only text
         except yaml.YAMLError as e:
             mark = getattr(e, "problem_mark", None)
             problems.append(Problem(rel, mark.line + 1 if mark else 1, code, f"{rel} is not YAML: "
