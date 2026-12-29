@@ -34,6 +34,7 @@ import difflib
 import functools
 import os
 import re
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 
 from . import pins, registry
@@ -92,6 +93,7 @@ class Registry:
     shorts: dict[str, list[Organism]] = field(default_factory=dict)      # by the short form
     genera: set[str] = field(default_factory=set)
     upright: re.Pattern | None = None       # the names that need italics
+    by_first: dict[str, re.Pattern] | None = None       # the same names, by their first word
 
     def get(self, key: str) -> Organism | None:
         return self.entries.get(key)
@@ -169,7 +171,38 @@ def _load(root: str, _key: tuple) -> Registry:
     if upright:
         any_of = "|".join(re.escape(x) for x in sorted(upright, key=len, reverse=True))
         reg.upright = re.compile(rf"(?<![\w*.-])(?:{any_of})(?![\w-])")
+        reg.by_first = _by_first(upright)
     return reg
+
+
+# the first word of a name with a space after it: Escherichia, E.
+_FIRST = re.compile(r"(?<![\w*.-])[A-Z][\w.-]*(?= )")
+
+
+def _by_first(names: set[str]) -> dict[str, re.Pattern] | None:
+    """The names of each first word as one pattern; None when a first word has another form than _FIRST."""
+    groups: dict[str, list[str]] = {}
+    for x in names:
+        first = x.partition(" ")[0]
+        if " " not in x or not re.fullmatch(r"[A-Z][\w.-]*", first):
+            return None
+        groups.setdefault(first, []).append(x)
+    return {k: re.compile("(?:" + "|".join(re.escape(x) for x in sorted(v, key=len, reverse=True)) + r")(?![\w-])")
+            for k, v in groups.items()}
+
+
+def upright_names(reg: Registry, s: str) -> Iterator[re.Match]:
+    """The names that need italics in a line: reg.upright.finditer(s). The pattern of all names takes a long time on
+    each line, so this one looks first for the first word of a name."""
+    if reg.by_first is None:
+        yield from reg.upright.finditer(s) if reg.upright else ()
+        return
+    end = 0
+    for w in _FIRST.finditer(s):
+        rx = reg.by_first.get(w[0])
+        if rx is not None and w.start() >= end and (m := rx.match(s, w.start())):
+            end = m.end()
+            yield m
 
 
 def check_file(root: str, diags) -> Registry:
@@ -235,7 +268,7 @@ def inline(conv, s: str, i: int, plain: bool) -> str:
     italics = [m for m in ITALIC.finditer(s) if not registry.inside(skip, *m.span())] if "*" in s else []
     if reg.upright is not None:
         spans = skip + [m.span() for m in italics]
-        for m in reg.upright.finditer(s):
+        for m in upright_names(reg, s):
             if not registry.inside(spans, *m.span()):
                 conv.fault(i, "T004", f"the scientific name {m[0]} is not in italics",
                            f"write *{m[0]}*, with a star on each side", col=1)

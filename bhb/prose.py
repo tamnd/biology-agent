@@ -23,12 +23,13 @@ targets and attributes. One paragraph is one line (S005), so a sentence never cr
 
 from __future__ import annotations
 
+import functools
 import os
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 
-import yaml
-
+from . import fastyaml as yaml
 from .style import Fault, front_end
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -170,6 +171,8 @@ def sentences(line: str, abbreviations: list[str]) -> list[tuple[int, str]]:
     """The sentences of a line of prose, each with its column from 0."""
     guard = line
     for a in abbreviations:
+        if a not in guard:
+            continue
         guard = re.sub(r"(?<![\w])" + re.escape(a), lambda m: m.group(0).replace(".", "\x01"), guard)
     out, start = [], 0
     for m in re.finditer(r"[.?!:]\s+(?=[A-Z0-9X(\[*\"'])|[.?!]\s*$", guard):
@@ -216,14 +219,39 @@ def box_subscripts(text: str) -> list[Fault]:
     return out
 
 
+_TOKEN = re.compile(r"[\w'’-]+")
+_FOLDS = re.compile("[ſıİ]")           # letters that a pattern without case takes for s and i
+
+
+@functools.lru_cache(maxsize=4096)
+def _tokens(word: str) -> frozenset[str]:
+    """The words of a phrase in small letters; none when a part of the phrase is not a word."""
+    parts = word.split()
+    return frozenset(x.lower() for x in parts) if all(_TOKEN.fullmatch(x) for x in parts) else frozenset()
+
+
+def _may_have(body: str) -> Callable[[str], bool]:
+    """A quick test for a phrase in the line: False only when a word of the phrase is not in the line. The patterns of
+    all the phrases on each line take most of the time of a check."""
+    if _FOLDS.search(body):
+        return lambda word: True
+    have = set(_TOKEN.findall(body.lower()))
+    return lambda word: _tokens(word) <= have
+
+
+_PASSIVE = re.compile(r"\b(?:is|are|was|were|be|been|being)\s+(?:(?:not|also|then|now|often|always|usually|"
+                      r"never|only|first|still|each|all)\s+)?(?:\w+ly\s+)?(\w+)\b", re.I)
+
+
 def check(text: str, words: Words) -> list[Fault]:
     out: list[Fault] = []
     total, passive, first = 0, 0, 0
-    part_rx = re.compile(r"\b(?:is|are|was|were|be|been|being)\s+(?:(?:not|also|then|now|often|always|usually|"
-                         r"never|only|first|still|each|all)\s+)?(?:\w+ly\s+)?(\w+)\b", re.I)
     for n, ln in prose_lines(text):
         body = re.sub(r"^\s*(?:#+|[-*+]|\d+\.)\s+", lambda m: " " * len(m.group(0)), ln)
+        may_have = _may_have(body)
         for rx, word, reason, use, context in words.banned:
+            if not may_have(word):
+                continue
             ok = (words.allowed or {}).get(word)
             spans = [a.span() for a in ok.finditer(body)] if ok else []
             for m in rx.finditer(body):
@@ -239,6 +267,8 @@ def check(text: str, words: Words) -> list[Fault]:
                     out.append(Fault(n, m.start() + 1, "W002",
                                      f"\"{m.group(0)}\" is on the banned list ({reason})", hint))
         for rx, w in words.informal:
+            if not may_have(w):
+                continue
             for m in rx.finditer(body):
                 if w in ("kind of", "sort of"):
                     before = re.findall(r"[\w']+", body[:m.start()].lower())
@@ -254,7 +284,7 @@ def check(text: str, words: Words) -> list[Fault]:
             total += 1
             if len(ws) > LONG:
                 out.append(Fault(n, col + 1, "W003", f"a sentence of {len(ws)} words; the limit is {LONG}"))
-            for m in part_rx.finditer(s):
+            for m in _PASSIVE.finditer(s):
                 p = m.group(1).lower()
                 if p in words.participles or (p.endswith("ed") and len(p) > 3):
                     passive += 1

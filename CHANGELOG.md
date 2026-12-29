@@ -4,6 +4,10 @@ All notable changes to biology-agent are in this file. The format follows [Keep 
 
 ## [Unreleased]
 
+### Changed
+
+- `bhb check` is faster. It reads YAML with libyaml, it looks for the first word of a scientific name before it tries the pattern of all names, and it tries a word of the style lists only on a line that has the word. The faults and the warnings are the same.
+
 ## [0.2.2] - 2026-12-29
 
 ### Added

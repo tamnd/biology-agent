@@ -41,8 +41,7 @@ import os
 import re
 from dataclasses import dataclass, field
 
-import yaml
-
+from . import fastyaml as yaml
 from .blocks import NO, YES, Block, listed
 from .diag import Diags
 

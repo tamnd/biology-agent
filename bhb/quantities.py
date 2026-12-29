@@ -43,9 +43,8 @@ import os
 import re
 from dataclasses import dataclass, field
 
-import yaml
-
 from . import constants, dims, notation
+from . import fastyaml as yaml
 from .concepts import closure
 from .content import Volume
 from .diag import Diags
