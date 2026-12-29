@@ -342,6 +342,8 @@ def test_i007_skips_math_code_attributes_commands_urls_and_names():
     assert _units("Định luật của Ohm và Hertz; $5\\,\\text{newton}$ và `newton` {alt=\"newton\"}") == []
     assert _units("\\qty{3}{newton}, https://example.org/newton, /newton, newton-mét, newtonian, a.newton") == []
     assert _units("::: example {title=\"5 newton\"} newton\nmột newton") == [(2, 5, "write “niutơn”")]
+    code = "```go\n// mass in newton\n```\nmột newton\n~~~~\n5 newton\n~~~\n6 newton\n~~~~\n```sh```, 2 newton"
+    assert [ln for ln, _, _ in _units(code)] == [4, 10]
 
 
 def test_i007_reads_the_values_of_a_sidecar_and_the_vi_lines_of_a_moving_figure():

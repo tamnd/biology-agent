@@ -6,12 +6,12 @@ constants.yaml is a mapping from the key that `\\const{key}` takes to an entry w
 `\\const{key}` prints at every level, and `note`. `load` reads it; the units check (quantities.py) takes the dimension
 and the value of a constant from it, by its key in `\\const{}` and by its symbol in the mathematics of the text.
 
-`expand` writes each `\\const{key}`, `\\qty{value}{unit}` and `\\unit{unit}` of a Markdown text as LaTeX, in the
-mathematics and in the prose (where it is put between dollars). `\\unit{unit}` is the unit of `\\qty` with no number,
-as $\\unit{1/s}$ or $\\unit{N}/(\\unit{m/s})$, in the same LaTeX as the unit part of `\\qty`. A constant has the
-significant digits of the level of the volume (`DIGITS`); from the undergraduate level on it has all its digits and
-its uncertainty. `\\const[4]{G}` asks for 4 digits and `\\const[full]{G}` for all of them. The decimal mark is
-that of the language (`DECIMAL`).
+`expand` writes each `\\const{key}`, `\\qty{value}{unit}`, `\\qtyrange{a}{b}{unit}`, `\\ang{a}` and `\\unit{unit}` of
+a Markdown text as LaTeX, in the mathematics and in the prose (where it is put between dollars). `\\unit{unit}` is the
+unit of `\\qty` with no number, as $\\unit{1/s}$ or $\\unit{N}/(\\unit{m/s})$, in the same LaTeX as the unit part of
+`\\qty`. A constant has the significant digits of the level of the volume (`DIGITS`); from the undergraduate level on
+it has all its digits and its uncertainty. `\\const[4]{G}` asks for 4 digits and `\\const[full]{G}` for all of them.
+The decimal mark is that of the language (`DECIMAL`).
 
 `check_volume` gives the faults of the constants:
 
@@ -157,6 +157,10 @@ DECIMAL = {"vi": ","}                                  # the decimal mark of a l
 OPTION = re.compile(r"^(?:|full|[1-9][0-9]?)$")
 MACRO = re.compile(r"\\const(?:\[([^\]]*)\])?\{([^{}]*)\}|\\qty\{((?:[^{}]|\{[^{}]*\})*)\}\{((?:[^{}]|\{[^{}]*\})*)\}"
                    r"|\\unit\{((?:[^{}]|\{[^{}]*\})*)\}")
+_ARG = r"\{((?:[^{}]|\{[^{}]*\})*)\}"
+RANGE = re.compile(r"\\qtyrange" + _ARG * 3)          # \qtyrange{5}{10}{cm}: 5 to 10 cm
+ANGLE = re.compile(r"\\ang" + _ARG)                  # \ang{137.5}: the \qty of an angle in degrees
+RANGE_WORD = {"vi": "đến"}                            # the word between the two ends of a range; else: to
 _CODE_SPAN = re.compile(r"(`+)[^`\n].*?\1")
 _MATH = re.compile(r"\$\$.*?\$\$|(?<![\\$])\$[^$\n]+\$", re.S)
 
@@ -216,11 +220,22 @@ def const_tex(c: Constant, level: str, lang: str = "en", option: str | None = No
     return num + (c.si.tex if c.si.angle else r"\ " + c.si.tex)
 
 
+def as_qty(text: str, lang: str = "en", math: bool = False) -> str:
+    """Each `\\qtyrange{a}{b}{unit}` and `\\ang{a}` of the text as `\\qty{}{}`: the unit of a range stands once, after
+    the second number, and the word between the numbers is the one of the language."""
+    if "\\qtyrange" not in text and "\\ang" not in text:
+        return text
+    word = RANGE_WORD.get(lang.split("-")[0], "to")
+    word = f"\\text{{ {word} }}" if math else f" {word} "
+    text = RANGE.sub(lambda m: f"\\qty{{{m[1]}}}{{}}{word}\\qty{{{m[2]}}}{{{m[3]}}}", text)
+    return ANGLE.sub(lambda m: f"\\qty{{{m[1]}}}{{°}}", text)
+
+
 def expand(md: str, consts: dict[str, Constant], level: str, lang: str = "en") -> str:
-    """Write each `\\const{}`, `\\qty{}{}` and `\\unit{}` of the Markdown `md` as LaTeX: in the mathematics as it is,
-    in the prose between dollars. Code keeps its text. A macro that does not parse stays as it is (the check gives its
-    fault)."""
-    if "\\const" not in md and "\\qty" not in md and "\\unit" not in md:
+    """Write each `\\const{}`, `\\qty{}{}`, `\\qtyrange{}{}{}`, `\\ang{}` and `\\unit{}` of the Markdown
+    `md` as LaTeX: in the mathematics as it is, in the prose between dollars. Code keeps its text. A macro that does
+    not parse stays as it is (the check gives its fault)."""
+    if not any(w in md for w in ("\\const", "\\qty", "\\unit", "\\ang")):
         return md
     dec = decimal_of(lang)
 
@@ -239,7 +254,7 @@ def expand(md: str, consts: dict[str, Constant], level: str, lang: str = "en") -
             return None
 
     def prose(s: str) -> str:
-        return MACRO.sub(lambda m: f"${t}$" if (t := one(m)) else m.group(0), s)
+        return MACRO.sub(lambda m: f"${t}$" if (t := one(m)) else m.group(0), as_qty(s, lang))
 
     out = []
     for code, part in segments(md):
@@ -248,7 +263,8 @@ def expand(md: str, consts: dict[str, Constant], level: str, lang: str = "en") -
             continue
         pos = 0
         for m in _MATH.finditer(part):
-            out += [prose(part[pos:m.start()]), MACRO.sub(lambda m: one(m) or m.group(0), m.group(0))]
+            tex = as_qty(m.group(0), lang, math=True)
+            out += [prose(part[pos:m.start()]), MACRO.sub(lambda m: one(m) or m.group(0), tex)]
             pos = m.end()
         out.append(prose(part[pos:]))
     return "".join(out)
@@ -431,6 +447,19 @@ def check_volume(book, v, diags, consts: dict[str, Constant] | None) -> None:
                 elif not OPTION.match(opt):
                     diags.fault(f.rel, line, 1, "U007", f"\\const[{opt}]{{{key}}}: the option is a number of digits "
                                "or full", "write \\const[4]{G} or \\const[full]{G}")
+            for m in re.finditer(r"\\(qtyrange|ang)(?![A-Za-z])", part):
+                if not (RANGE if m.group(1) == "qtyrange" else ANGLE).match(part, m.start()):
+                    line = f.line0 + text.count("\n", 0, start + m.start())
+                    diags.fault(f.rel, line, 1, "U005", f"\\{m.group(1)} needs its parts in braces",
+                                "write \\qtyrange{5}{10}{cm} for a range and \\ang{137.5} for an angle in degrees")
+            for m in re.finditer("|".join(x.pattern for x in (RANGE, ANGLE)), part):
+                line = f.line0 + text.count("\n", 0, start + m.start())
+                try:
+                    for q in MACRO.finditer(as_qty(m.group(0))):
+                        dims.qty_tex(q.group(3), q.group(4))
+                except (ValueError, ZeroDivisionError) as e:
+                    diags.fault(f.rel, line, 1, "U005", str(e), "write numbers and an SI unit, as "
+                                "\\qtyrange{5}{10}{cm} or \\ang{137.5}")
             for m in MACRO.finditer(part):
                 if m.group(3) is None and m.group(5) is None:
                     continue
